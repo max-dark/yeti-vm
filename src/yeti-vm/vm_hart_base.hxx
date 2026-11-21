@@ -3,7 +3,7 @@
 #include "vm_base_types.hxx"
 #include "vm_interface.hxx"
 
-namespace vm
+namespace vm::unstable
 {
 struct hart_base : public HartInterface
 {
@@ -38,6 +38,11 @@ struct hart_base : public HartInterface
     [[nodiscard]] register_t get_pc() const override;
 
     /// set PC register value
-    virtual void set_pc(register_t value) = 0;
+    void set_pc(register_t value);
+
+private:
+    std::array<register_t, register_count> reg{};
+    register_t pc_reg = 0;
 };
-} // namespace vm
+
+} // namespace vm::unstable
