@@ -57,8 +57,8 @@ void hart_base::write_memory(address_t from, uint8_t size, register_t value)
 
 void hart_base::set_register(register_no r, register_t value)
 {
-    if (r == zero) return;
     reg.at(r) = value;
+    reg[zero] = 0;
 }
 
 register_t hart_base::get_register(register_no r) const
