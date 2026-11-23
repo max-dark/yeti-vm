@@ -138,18 +138,6 @@ std::optional<hex_file> parse_hex(std::istream& stream);
 
 hex_record parse_hex_record(std::string_view line);
 
-/// interpret value as signed
-inline signed_t to_signed(unsigned_t value)
-{
-    return std::bit_cast<signed_t>(value);
-}
-
-/// interpret value as unsigned
-inline unsigned_t to_unsigned(signed_t value)
-{
-    return std::bit_cast<unsigned_t>(value);
-}
-
 inline void ensure(bool ok, std::string_view message)
 {
     if (!ok) [[unlikely]]
