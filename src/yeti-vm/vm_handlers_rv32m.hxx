@@ -5,6 +5,8 @@
 #include "vm_handler.hxx"
 #include "vm_interface_hart.hxx"
 
+#include "vm_handlers_core.hxx"
+
 #include <limits>
 
 namespace vm::rv32m
@@ -18,7 +20,7 @@ static constexpr result_unsigned_t result_mask = register_t{~0u};
 static constexpr result_unsigned_t result_size = sizeof(register_t) * 8;
 
 template<opcode::opcode_t Type>
-struct math: public GenericHandler<opcode::OP, opcode::R_TYPE, Type, 0b000'0001> {
+struct math: public rv32core::RV32CoreHandler<opcode::OP, opcode::R_TYPE, Type, 0b000'0001> {
     using b32 = vm::bit_tools::bits_u32;
     using b64 = vm::bit_tools::bits_u64;
     [[nodiscard]]
@@ -31,13 +33,15 @@ struct math: public GenericHandler<opcode::OP, opcode::R_TYPE, Type, 0b000'0001>
     }
     [[nodiscard]]
     virtual register_t calculate(register_t lhs, register_t rhs) const = 0;
-    void exec(HartInterface *vm, const opcode::Decoder* current) const override
+    HartInterface::address_t exec(HartInterface *vm, const opcode::Decoder* current) const override
     {
         auto dest = current->get_rd();
         auto lhs = vm->get_register(current->get_rs1());
         auto rhs = vm->get_register(current->get_rs2());
 
         vm->set_register(dest, calculate(lhs, rhs));
+
+        return vm->get_pc() + 4;
     }
 };
 
