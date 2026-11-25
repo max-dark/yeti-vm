@@ -1,6 +1,6 @@
 #pragma once
 
-#include "vm_interface.hxx"
+#include "vm_interface_hart.hxx"
 #include <functional>
 
 namespace vm

@@ -30,7 +30,7 @@ set(LIB_HEADERS
         yeti-vm/vm_utility.hxx
         yeti-vm/vm_opcode.hxx
         yeti-vm/vm_handler.hxx
-        yeti-vm/vm_interface.hxx
+        yeti-vm/vm_interface_hart.hxx
         yeti-vm/vm_memory.hxx
         yeti-vm/vm_syscall.hxx
         yeti-vm/vm_hart_base.hxx
@@ -42,7 +42,7 @@ set(LIB_SOURCES
         yeti-vm/vm_utility.cxx
         yeti-vm/vm_opcode.cxx
         yeti-vm/vm_handler.cxx
-        yeti-vm/vm_interface.cxx
+        yeti-vm/vm_interface_hart.cxx
         yeti-vm/vm_memory.cxx
         yeti-vm/vm_syscall.cxx
         yeti-vm/vm_hart_base.cxx
