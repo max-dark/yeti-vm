@@ -1,7 +1,7 @@
 #pragma once
 
 #include "vm_base_types.hxx"
-#include "vm_interface.hxx"
+#include "vm_interface_hart.hxx"
 
 namespace vm::unstable
 {

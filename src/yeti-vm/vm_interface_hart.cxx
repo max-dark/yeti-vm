@@ -1,4 +1,4 @@
-#include "vm_interface.hxx"
+#include "vm_interface_hart.hxx"
 
 namespace vm
 {

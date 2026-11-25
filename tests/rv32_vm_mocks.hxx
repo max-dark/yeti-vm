@@ -3,7 +3,7 @@
 #include <gtest/gtest.h>
 #include <gmock/gmock.h>
 
-#include <yeti-vm/vm_interface.hxx>
+#include <yeti-vm/vm_interface_hart.hxx>
 
 namespace tests::rv32_vm
 {
