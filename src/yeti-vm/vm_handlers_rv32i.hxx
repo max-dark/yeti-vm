@@ -4,6 +4,8 @@
 #include "vm_handler.hxx"
 #include "vm_interface_hart.hxx"
 
+#include "vm_handlers_core.hxx"
+
 namespace vm::rv32i
 {
 
@@ -27,7 +29,7 @@ enum CSR_IDS: vm::register_t
 
 /// load upper immediate
 /// asm: lui dest, const
-struct lui: public GenericHandler<opcode::LUI, opcode::U_TYPE> {
+struct lui: public rv32core::RV32CoreHandler<opcode::LUI, opcode::U_TYPE> {
     [[nodiscard]]
     std::string disassemblyArgs(const opcode::Decoder* code) const override
     {
@@ -49,7 +51,7 @@ struct lui: public GenericHandler<opcode::LUI, opcode::U_TYPE> {
 };
 /// add upper immediate to PC
 /// asm: auipc dest, const
-struct auipc: public GenericHandler<opcode::AUIPC, opcode::U_TYPE> {
+struct auipc: public rv32core::RV32CoreHandler<opcode::AUIPC, opcode::U_TYPE> {
     [[nodiscard]]
     std::string disassemblyArgs(const opcode::Decoder* code) const override
     {
@@ -72,7 +74,7 @@ struct auipc: public GenericHandler<opcode::AUIPC, opcode::U_TYPE> {
 
 /// jump and link, stores return address in dest
 /// asm: jal dest, const
-struct jal: public GenericHandler<opcode::JAL, opcode::J_TYPE> {
+struct jal: public rv32core::RV32CoreHandler<opcode::JAL, opcode::J_TYPE> {
     [[nodiscard]]
     bool skip() const final { return true; }
 
@@ -103,9 +105,9 @@ struct jal: public GenericHandler<opcode::JAL, opcode::J_TYPE> {
 
 /// jump and link by register
 /// asm: jalr dest, src, const
-struct jalr: public GenericHandler<opcode::JALR, opcode::I_TYPE, 0b0000> {
-    [[nodiscard]]
-    bool skip() const final { return true; }
+struct jalr: public rv32core::RV32CoreHandler<opcode::JALR, opcode::I_TYPE, 0b0000> {
+    // [[nodiscard]]
+    // bool skip() const final { return true; }
 
     static opcode::signed_t get_data(const opcode::Decoder* code)
     {
@@ -138,7 +140,7 @@ struct jalr: public GenericHandler<opcode::JALR, opcode::I_TYPE, 0b0000> {
 
 /// branch (conditional jump)
 template<opcode::opcode_t Type>
-struct branch: public GenericHandler<opcode::BRANCH, opcode::B_TYPE, Type> {
+struct branch: public rv32core::RV32CoreHandler<opcode::BRANCH, opcode::B_TYPE, Type> {
     [[nodiscard]]
     bool skip() const final { return true; }
 
@@ -253,7 +255,7 @@ struct bgeu: branch<0b0111> {
 
 /// load(read) value from memory
 template<opcode::opcode_t Type>
-struct load: public GenericHandler<opcode::LOAD, opcode::I_TYPE, Type> {
+struct load: public rv32core::RV32CoreHandler<opcode::LOAD, opcode::I_TYPE, Type> {
     static signed_t get_offset(const opcode::Decoder* current)
     {
         return to_signed(current->decode_i());
@@ -361,7 +363,7 @@ struct lhu: load<0b0101> {
 
 /// store(write) value into memory
 template<opcode::opcode_t Type>
-struct store: public GenericHandler<opcode::STORE, opcode::S_TYPE, Type> {
+struct store: public rv32core::RV32CoreHandler<opcode::STORE, opcode::S_TYPE, Type> {
     static signed_t get_offset(const opcode::Decoder* current)
     {
         return to_signed(current->decode_s());
@@ -428,7 +430,7 @@ struct sw: store<0b0010> {
 
 /// integer-immediate
 template<opcode::opcode_t Type>
-struct int_imm: public GenericHandler<opcode::OP_IMM, opcode::I_TYPE, Type> {
+struct int_imm: public rv32core::RV32CoreHandler<opcode::OP_IMM, opcode::I_TYPE, Type> {
     static signed_t get_data(const opcode::Decoder* current)
     {
         return to_signed(current->decode_i());
@@ -553,7 +555,7 @@ struct andi: int_imm<0b0111> {
 
 /// shift by immediate
 template<opcode::opcode_t Type, opcode::opcode_t Variant>
-struct shift_imm: public GenericHandler<opcode::OP_IMM, opcode::R_TYPE, Type, (Variant << 5)> {
+struct shift_imm: public rv32core::RV32CoreHandler<opcode::OP_IMM, opcode::R_TYPE, Type, (Variant << 5)> {
     static register_t get_data(const opcode::Decoder* current)
     {
         return current->decode_i_u() & opcode::mask_value<0, 5>;
@@ -618,7 +620,7 @@ struct srai: shift_imm<0b0101, 1> {
 
 /// integer-register
 template<opcode::opcode_t Type, opcode::opcode_t Variant>
-struct int_r: public GenericHandler<opcode::OP, opcode::R_TYPE, Type, (Variant << 5)> {
+struct int_r: public rv32core::RV32CoreHandler<opcode::OP, opcode::R_TYPE, Type, (Variant << 5)> {
     [[nodiscard]]
     std::string disassemblyArgs(const opcode::Decoder* code) const override
     {
@@ -784,7 +786,7 @@ struct and_r : int_r<0b0111, 0> {
 
 /// MISC-MEM group
 template<opcode::opcode_t Type>
-struct misc_mem: public GenericHandler<opcode::MISC_MEM, opcode::I_TYPE, Type> {};
+struct misc_mem: public rv32core::RV32CoreHandler<opcode::MISC_MEM, opcode::I_TYPE, Type> {};
 
 /// sync data memory
 struct fence  : misc_mem<0b0000> {
@@ -813,7 +815,7 @@ struct fence_i: misc_mem<0b0001> {
 };
 
 // ECALL / EBREAK
-struct env_call: public GenericHandler<opcode::SYSTEM, opcode::I_TYPE, 0b0000> {
+struct env_call: public rv32core::RV32CoreHandler<opcode::SYSTEM, opcode::I_TYPE, 0b0000> {
     [[nodiscard]]
     std::string_view mnemonic() const final
     {
@@ -847,7 +849,7 @@ struct env_call: public GenericHandler<opcode::SYSTEM, opcode::I_TYPE, 0b0000> {
 /// CSR instructions
 /// @see Control and Status Register Instructions
 template<opcode::opcode_t Type>
-struct csr: public GenericHandler<opcode::SYSTEM, opcode::I_TYPE, Type> {
+struct csr: public rv32core::RV32CoreHandler<opcode::SYSTEM, opcode::I_TYPE, Type> {
     virtual void exec(HartInterface* vm, register_t csr_id, register_no src_id, register_no dst_id) const = 0;
     void exec(HartInterface *vm, const opcode::Decoder* current) const override
     {
