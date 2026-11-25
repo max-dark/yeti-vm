@@ -53,5 +53,16 @@ struct RV32CoreHandler: public GenericHandler<BaseGroupId, Format, make_mask(Bas
     }
 
     virtual HartInterface::address_t exec(HartInterface* vm, const opcode::Decoder* current) const = 0;
+
+    [[nodiscard]]
+    virtual std::string disassemblyArgs(const opcode::Decoder* code) const = 0;
+
+    [[nodiscard]]
+    std::string disassemblyArgs(const opcode::opcode_t code) const override
+    {
+        const opcode::Decoder decoder{code};
+
+        return disassemblyArgs(&decoder);
+    }
 };
 } // namespace vm::rv32core
