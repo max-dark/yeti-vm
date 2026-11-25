@@ -31,9 +31,9 @@ consteval opcode::opcode_t make_func(
 
     opcode::opcode_t func = opType;
     if (func3 != NoFunc3)
-        func |= opcode::Encoder::encode_f3(func3);
+        func |= func3 << opcode::Encoder::f3_offset;
     if (func7 != NoFunc7)
-        func |= opcode::Encoder::encode_f7(func7);
+        func |= func7 << opcode::Encoder::f7_offset;
     return func;
 }
 
