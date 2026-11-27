@@ -9,6 +9,8 @@ include(riscv_toolchain)
 
 find_riscv_toolchain()
 
+add_subdirectory(yeti-embox)
+
 riscv_add_executable(example_rv32i BIN HEX
         LINK_SCRIPT basic_vm.ld
         SOURCES rv32i.S
