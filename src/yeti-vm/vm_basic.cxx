@@ -83,7 +83,7 @@ void basic_vm::read_memory(basic_vm::address_t from, uint8_t size, register_t &v
     auto ptr = get_ptr_ro(from, size);
     if (!ptr) [[unlikely]]
     {
-        throw data_access_error{std::format("load: address {:08x} out of range", from)};;
+        throw data_access_error{std::format("load: address {:08x} out of range", from)};
     }
     if (size > sizeof(value)) [[unlikely]]
     {
