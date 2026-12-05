@@ -12,6 +12,7 @@ using ::testing::Sequence;
 using ::testing::Expectation;
 
 
+/// FIXME: CSR* tests do not cover all cases(rd == rs1, for example)
 class RV32I_Handler_System
         : public RV32I_Handler
 {
@@ -74,6 +75,9 @@ TEST_F(RV32I_Handler_System, CSR_RW)
         MockVM mockVm;
 
         Sequence csr;
+        EXPECT_CALL(mockVm, get_register(src))
+                .InSequence(csr)
+                .WillOnce(Return(src_val));
         if (dst > 0) // should do not read CSR if dst == "zero"
         {
             EXPECT_CALL(mockVm, control_get(csr_id, _))
@@ -82,9 +86,6 @@ TEST_F(RV32I_Handler_System, CSR_RW)
             EXPECT_CALL(mockVm, set_register(dst, csr_val))
                     .InSequence(csr);
         }
-        EXPECT_CALL(mockVm, get_register(src))
-                .InSequence(csr)
-                .WillRepeatedly(Return(src_val));
         EXPECT_CALL(mockVm, control_set(csr_id, src_val))
                 .InSequence(csr);
         impl->exec(&mockVm, &code);

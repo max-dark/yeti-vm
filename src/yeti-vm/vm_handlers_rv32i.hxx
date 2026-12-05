@@ -864,13 +864,14 @@ struct csr: public GenericHandler<opcode::SYSTEM, opcode::I_TYPE, Type> {
 struct csrrw : csr<0b0001> {
     void exec(MachineInterface* vm, register_t csr_id, register_no src_id, register_no dst_id) const override
     {
+        register_t src_val = vm->get_register(src_id);
         if (dst_id != 0)
         {
             register_t value;
             vm->control_get(csr_id, value);
             vm->set_register(dst_id, value);
         }
-        vm->control_set(csr_id, vm->get_register(src_id));
+        vm->control_set(csr_id, src_val);
     }
     [[nodiscard]]
     std::string_view mnemonic() const final
@@ -884,11 +885,12 @@ struct csrrs : csr<0b0010> {
     void exec(MachineInterface* vm, register_t csr_id, register_no src_id, register_no dst_id) const override
     {
         register_t value;
+        register_t src_val = vm->get_register(src_id);
         vm->control_get(csr_id, value);
         vm->set_register(dst_id, value);
         if (src_id != 0)
         {
-            value = value | vm->get_register(src_id);
+            value = value | src_val;
             vm->control_set(csr_id, value);
         }
     }
@@ -904,12 +906,12 @@ struct csrrc : csr<0b0011> {
     void exec(MachineInterface* vm, register_t csr_id, register_no src_id, register_no dst_id) const override
     {
         register_t value;
+        register_t src_val = vm->get_register(src_id);
         vm->control_get(csr_id, value);
         vm->set_register(dst_id, value);
         if (src_id != 0)
         {
-            register_t mask = vm->get_register(src_id);
-            value = value & (~mask);
+            value = value & (~src_val);
             vm->control_set(csr_id, value);
         }
     }
