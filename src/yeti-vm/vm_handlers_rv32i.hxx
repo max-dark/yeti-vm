@@ -678,7 +678,7 @@ struct sll_r : int_r<0b0001, 0> {
     [[nodiscard]]
     register_t calculate(register_t lhs, register_t rhs) const override
     {
-        return lhs << rhs;
+        return lhs << (rhs & opcode::mask_value<0, 5>);
     }
 };
 
@@ -736,7 +736,7 @@ struct srl_r : int_r<0b0101, 0> {
     [[nodiscard]]
     register_t calculate(register_t lhs, register_t rhs) const override
     {
-        return lhs >> rhs;
+        return lhs >> (rhs & opcode::mask_value<0, 5>);
     }
 };
 
@@ -751,7 +751,7 @@ struct sra_r : int_r<0b0101, 1> {
     [[nodiscard]]
     register_t calculate(register_t lhs, register_t rhs) const override
     {
-        return opcode::extend_sign(lhs >> rhs, lhs);
+        return opcode::extend_sign(lhs >> (rhs & opcode::mask_value<0, 5>), lhs);
     }
 };
 
