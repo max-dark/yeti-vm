@@ -7,7 +7,7 @@ project(Yeti LANGUAGES CXX
         DESCRIPTION "${YetiProject}"
 )
 
-include(ExternalProject)
+include(FetchContent)
 
 option(YETI_ENABLE_TESTS "Build tests" ON)
 option(YETI_ENABLE_ARCH_TESTS "Build riscv-arch-tests tests" OFF)
@@ -41,16 +41,15 @@ endif() # YETI_ENABLE_TESTS
 if (YETI_ENABLE_ARCH_TESTS)
     enable_testing()
 
-    ExternalProject_Add(riscv_arch_test
+    message(STATUS "Downloading RISC-V arch tests")
+
+    FetchContent_Declare(riscv_arch_test
             GIT_REPOSITORY https://github.com/riscv-non-isa/riscv-arch-test.git
             GIT_TAG fc32e41d49480fd99ba0a192dfff9c3319b44873 # 3.10.0
             GIT_PROGRESS ON
             SOURCE_DIR "${DOWNLOAD_BASE_DIR}/riscv-arch-test"
-            CONFIGURE_COMMAND ""
-            BUILD_COMMAND ""
-            INSTALL_COMMAND ""
-            BUILD_IN_SOURCE ON
     )
+    FetchContent_MakeAvailable(riscv_arch_test)
 
     add_subdirectory(tests/arch-tests)
 endif ()
