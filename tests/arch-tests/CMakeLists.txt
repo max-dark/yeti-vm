@@ -35,6 +35,7 @@ list(APPEND YETI_VM_ARCH_ARGS
     -march=rv32im -mabi=ilp32
     -mcmodel=medany
     -nostdlib -static -nostartfiles
+    -Wa,-mno-relax
 )
 
 macro(add_arch_test_subset SUBSET_NAME SUBSET_DIR)
@@ -95,7 +96,7 @@ macro(add_arch_test_subset SUBSET_NAME SUBSET_DIR)
     set_tests_properties("RV32_ISA_${SUBSET_NAME}"
         PROPERTIES
             DEPENDS "Test_RV32_ISA_${SUBSET_NAME}"
-            )
+    )
     unset(_subset_dir)
     unset(_tests_to_run)
     unset(_out_dir)
