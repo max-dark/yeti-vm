@@ -42,23 +42,6 @@ function(find_riscv_toolchain)
 #    add_library(${_tool_options} ALIAS ${_options})
 endfunction()
 
-
-function(riscv_add_dummy NAME EXT DEPS)
-    set(_file "${NAME}.dummy.${EXT}")
-    add_custom_command(
-            OUTPUT ${_file}
-            COMMENT "Generate dummy source ${_file}"
-            COMMAND make_dummy "${_file}" "${NAME}"
-            DEPENDS "${DEPS}"
-    )
-    add_library("${NAME}" SHARED)
-    target_sources(
-        "${NAME}"
-        PUBLIC
-            "${_file}"
-    )
-endfunction()
-
 function(riscv_compile_source NAME)
     set(_options)
     set(_keys SOURCE OUTPUT)
@@ -186,7 +169,7 @@ function(riscv_add_library NAME)
             SOURCES ${_objects}
     )
 
-    riscv_add_dummy("${NAME}" "c" "${_deps}")
+    # riscv_add_dummy("${NAME}" "c" "${_deps}")
 endfunction()
 
 
@@ -242,5 +225,7 @@ function(riscv_add_executable NAME)
         list(APPEND _deps "${CMAKE_CURRENT_BINARY_DIR}/${NAME}.hex")
     endif ()
 
-    riscv_add_dummy("${NAME}" "c" "${_deps}")
+    add_custom_target("${NAME}"
+        DEPENDS ${_deps}
+    )
 endfunction()
