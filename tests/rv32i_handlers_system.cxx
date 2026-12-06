@@ -27,7 +27,7 @@ protected:
         return Decoder{ code };
     }
 
-    static vm::InstructionId expectedId(Code funcA)
+    static InstructionId expectedId(Code funcA)
     {
         return make_id(GroupId::SYSTEM, Format::I_TYPE, funcA);
     }
@@ -38,12 +38,12 @@ TEST_F(RV32I_Handler_System, EnvCall)
     auto impl = create<env_call>();
     constexpr Code funcA = 0b0000;
 
-    ASSERT_TRUE(impl->getId().equal(expectedId(funcA)));
+    ASSERT_EQ(impl->getId(), (expectedId(funcA)));
     auto code = encode(funcA, 0, 0, 0);
     MockVM mockVm;
 
     EXPECT_CALL(mockVm, syscall());
-    impl->exec(&mockVm, &code);
+    impl->exec(&mockVm, code.code);
 }
 
 TEST_F(RV32I_Handler_System, EnvBreak)
@@ -51,12 +51,12 @@ TEST_F(RV32I_Handler_System, EnvBreak)
     auto impl = create<env_call>();
     constexpr Code funcA = 0b0000;
 
-    ASSERT_TRUE(impl->getId().equal(expectedId(funcA)));
+    ASSERT_EQ(impl->getId(), (expectedId(funcA)));
     auto code = encode(funcA, 0, 0, 1);
     MockVM mockVm;
 
     EXPECT_CALL(mockVm, debug());
-    impl->exec(&mockVm, &code);
+    impl->exec(&mockVm, code.code);
 }
 
 TEST_F(RV32I_Handler_System, CSR_RW)
@@ -64,7 +64,7 @@ TEST_F(RV32I_Handler_System, CSR_RW)
     auto impl = create<csrrw>();
     constexpr Code funcA = 0b0001;
 
-    ASSERT_TRUE(impl->getId().equal(expectedId(funcA)));
+    ASSERT_EQ(impl->getId(), (expectedId(funcA)));
     for (register_no dst = 0; dst < vm::register_count; ++dst)
     {
         vm::register_t csr_id = 0;
@@ -88,7 +88,7 @@ TEST_F(RV32I_Handler_System, CSR_RW)
         }
         EXPECT_CALL(mockVm, control_set(csr_id, src_val))
                 .InSequence(csr);
-        impl->exec(&mockVm, &code);
+        impl->exec(&mockVm, code.code);
     }
 }
 
@@ -97,7 +97,7 @@ TEST_F(RV32I_Handler_System, CSR_RS)
     auto impl = create<csrrs>();
     constexpr Code funcA = 0b0010;
 
-    ASSERT_TRUE(impl->getId().equal(expectedId(funcA)));
+    ASSERT_EQ(impl->getId(), (expectedId(funcA)));
     for (register_no src = 0; src < vm::register_count; ++src) {
         vm::register_t csr_id = 0;
         vm::register_t csr_val = 0;
@@ -125,7 +125,7 @@ TEST_F(RV32I_Handler_System, CSR_RS)
                     .InSequence(csr_set)
                     .After(was_read);
         }
-        impl->exec(&mockVm, &code);
+        impl->exec(&mockVm, code.code);
     }
 }
 
@@ -134,7 +134,7 @@ TEST_F(RV32I_Handler_System, CSR_RC)
     auto impl = create<csrrc>();
     constexpr Code funcA = 0b0011;
 
-    ASSERT_TRUE(impl->getId().equal(expectedId(funcA)));
+    ASSERT_EQ(impl->getId(), (expectedId(funcA)));
     for (register_no src = 0; src < vm::register_count; ++src) {
         vm::register_t csr_id = 0;
         vm::register_t csr_val = 0;
@@ -162,7 +162,7 @@ TEST_F(RV32I_Handler_System, CSR_RC)
                     .InSequence(csr_set)
                     .After(was_read);
         }
-        impl->exec(&mockVm, &code);
+        impl->exec(&mockVm, code.code);
     }
 }
 
@@ -171,7 +171,7 @@ TEST_F(RV32I_Handler_System, CSR_RW_I)
     auto impl = create<csrrwi>();
     constexpr Code funcA = 0b0101;
 
-    ASSERT_TRUE(impl->getId().equal(expectedId(funcA)));
+    ASSERT_EQ(impl->getId(), (expectedId(funcA)));
     for (register_no dst = 0; dst < vm::register_count; ++dst)
     {
         vm::register_t csr_id = 0;
@@ -189,7 +189,7 @@ TEST_F(RV32I_Handler_System, CSR_RW_I)
         }
         EXPECT_CALL(mockVm, control_set(csr_id, src))
                 .InSequence(csr);
-        impl->exec(&mockVm, &code);
+        impl->exec(&mockVm, code.code);
     }
 }
 
@@ -198,7 +198,7 @@ TEST_F(RV32I_Handler_System, CSR_RS_I)
     auto impl = create<csrrsi>();
     constexpr Code funcA = 0b0110;
 
-    ASSERT_TRUE(impl->getId().equal(expectedId(funcA)));
+    ASSERT_EQ(impl->getId(), (expectedId(funcA)));
     for (register_no src = 0; src < vm::register_count; ++src) {
         vm::register_t csr_id = 0;
         vm::register_t csr_val = 0;
@@ -222,7 +222,7 @@ TEST_F(RV32I_Handler_System, CSR_RS_I)
             EXPECT_CALL(mockVm, control_set(csr_id, _))
                     .After(was_read);
         }
-        impl->exec(&mockVm, &code);
+        impl->exec(&mockVm, code.code);
     }
 }
 
@@ -231,7 +231,7 @@ TEST_F(RV32I_Handler_System, CSR_RC_I)
     auto impl = create<csrrci>();
     constexpr Code funcA = 0b0111;
 
-    ASSERT_TRUE(impl->getId().equal(expectedId(funcA)));
+    ASSERT_EQ(impl->getId(), (expectedId(funcA)));
     for (register_no src = 0; src < vm::register_count; ++src) {
         vm::register_t csr_id = 0;
         vm::register_t csr_val = 0;
@@ -255,7 +255,7 @@ TEST_F(RV32I_Handler_System, CSR_RC_I)
             EXPECT_CALL(mockVm, control_set(csr_id, _))
                     .After(was_read);
         }
-        impl->exec(&mockVm, &code);
+        impl->exec(&mockVm, code.code);
     }
 }
 

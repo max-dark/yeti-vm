@@ -56,13 +56,13 @@ protected:
         return Decoder(code);
     }
 
-    static vm::InstructionId expectedId(Code funcA, Format format = Format::I_TYPE, Code funcB = NoFuncB)
+    static InstructionId expectedId(Code funcA, Format format = Format::I_TYPE, Code funcB = NoFuncB)
     {
         return make_id(GroupId::OP_IMM, format, funcA, funcB);
     }
-    static void AssertId(const vm::HandlerInterface* impl, const vm::InstructionId& expected)
+    static void AssertId(const vm::HandlerInterface* impl, const InstructionId& expected)
     {
-        ASSERT_TRUE(impl->getId().equal(expected));
+        ASSERT_EQ(impl->getId(), expected);
     }
 
     struct TestParams
@@ -95,9 +95,9 @@ protected:
                 );
         return commonTest(impl, expected_id, step);
     }
-    static void commonTest(const vm::HandlerInterface* impl, vm::InstructionId expected, const TestStep& step)
+    static void commonTest(const vm::HandlerInterface* impl, InstructionId expected, const TestStep& step)
     {
-        ASSERT_TRUE(impl->getId().equal(expected));
+        ASSERT_EQ(impl->getId(), expected);
 
         for (RegId dest = 0; dest < vm::register_count; ++dest)
         {
@@ -114,7 +114,7 @@ protected:
                 ShouldGetRegister(mockVm, src, r.src);
                 ShouldSetRegister(mockVm, dest, r.dest);
 
-                impl->exec(&mockVm, &r.code);
+                impl->exec(&mockVm, r.code.code);
             }
         }
     }

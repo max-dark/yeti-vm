@@ -20,7 +20,7 @@ TEST_F(RV32I_Handler_Impl, LoadUpperImmediate)
 
     auto& id = impl->getId();
     // group / encoding / no extensions
-    ASSERT_TRUE(id.equal(make_id(GroupId::LUI, Format::U_TYPE)));
+    ASSERT_EQ(id, (make_id(GroupId::LUI, Format::U_TYPE)));
 
     for (uint8_t r_id = 0; r_id < vm::register_count; ++ r_id)
     {
@@ -32,7 +32,7 @@ TEST_F(RV32I_Handler_Impl, LoadUpperImmediate)
         ASSERT_EQ(parser.get_code(), impl->getGroupId());
 
         EXPECT_CALL(mock, set_register(r_id, imm));
-        impl->exec(&mock, &parser);
+        impl->exec(&mock, parser.code);
     }
 }
 
@@ -43,7 +43,7 @@ TEST_F(RV32I_Handler_Impl, AddUpperImmediateToPC)
 
     auto& id = impl->getId();
     // group / encoding / no extensions
-    ASSERT_TRUE(id.equal(make_id(GroupId::AUIPC, Format::U_TYPE)));
+    ASSERT_EQ(id, (make_id(GroupId::AUIPC, Format::U_TYPE)));
 
     for (Code upperBits: std::views::iota(0x00u, 0xffu))
     {
@@ -59,7 +59,7 @@ TEST_F(RV32I_Handler_Impl, AddUpperImmediateToPC)
             EXPECT_CALL(mock, get_pc())
                     .WillRepeatedly(Return(r_id * r_id));
             EXPECT_CALL(mock, set_register(r_id, imm + r_id * r_id));
-            impl->exec(&mock, &parser);
+            impl->exec(&mock, parser.code);
         }
     }
 }
@@ -72,7 +72,7 @@ TEST_F(RV32I_Handler_Impl, JumpAndLink)
 
     auto& id = impl->getId();
     // group / encoding / no extensions
-    ASSERT_TRUE(id.equal(make_id(GroupId::JAL, Format::J_TYPE)));
+    ASSERT_EQ(id, (make_id(GroupId::JAL, Format::J_TYPE)));
 
     // immediate encodes signed offset(x2, imm[0] ignored) relative to PC value
     // addr = pc + imm
@@ -101,7 +101,7 @@ TEST_F(RV32I_Handler_Impl, JumpAndLink)
                 EXPECT_CALL(mock, set_register(rd, ptr + 4));
                 EXPECT_CALL(mock, jump_to(o));
 
-                impl->exec(&mock, &parser);
+                impl->exec(&mock, parser.code);
             }
         }
     }
@@ -115,7 +115,7 @@ TEST_F(RV32I_Handler_Impl, JumpAndLinkRegister)
 
     auto &id = impl->getId();
     // group / encoding / have a-ext[0]
-    ASSERT_TRUE(id.equal(make_id(GroupId::JALR, Format::I_TYPE, 0)));
+    ASSERT_EQ(id, (make_id(GroupId::JALR, Format::I_TYPE, 0)));
 
     // immediate encodes signed offset relative to RS1 value
     // addr = rs1 + imm
@@ -148,7 +148,7 @@ TEST_F(RV32I_Handler_Impl, JumpAndLinkRegister)
                 EXPECT_CALL(mock, set_register(rd, ptr + 4));
                 EXPECT_CALL(mock, jump_abs(rs1_value + o));
 
-                impl->exec(&mock, &parser);
+                impl->exec(&mock, parser.code);
 
                 rs1 = (rs1 + 1) % vm::register_count;
             }

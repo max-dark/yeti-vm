@@ -29,7 +29,7 @@ protected:
         return Decoder{ code };
     }
 
-    static vm::InstructionId expectedId(Code funcA, Code funcB)
+    static InstructionId expectedId(Code funcA, Code funcB)
     {
         return make_id(GroupId::OP, Format::R_TYPE, funcA, funcB);
     }
@@ -38,7 +38,7 @@ protected:
     /// TODO: use threads(?)
     static void commonTest(const vm::HandlerInterface* impl, Code funcA, Code funcB, const TestStep& step)
     {
-        ASSERT_TRUE(impl->getId().equal(expectedId(funcA, funcB)));
+        ASSERT_EQ(impl->getId(), (expectedId(funcA, funcB)));
 
         for (RegId id_dst = 0; id_dst < vm::register_count; ++id_dst)
         for (RegId id_lhs = 0; id_lhs < vm::register_count; ++id_lhs)
@@ -78,7 +78,7 @@ protected:
                     .WillOnce(Return())
                 ;
 
-                impl->exec(&mockVm, &code);
+                impl->exec(&mockVm, code.code);
             }
         }
     }

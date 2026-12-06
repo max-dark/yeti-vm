@@ -37,7 +37,7 @@ protected:
         };
     }
 
-    static vm::InstructionId expectedId(Code funcA)
+    static InstructionId expectedId(Code funcA)
     {
         return make_id(GroupId::STORE, Format::S_TYPE, funcA);
     }
@@ -45,7 +45,7 @@ protected:
     using StoreTest = void(MockVM &, vm::register_t, Address);
     static void testStore(vm::HandlerInterface *impl, Code funcA, StoreTest storeTest)
     {
-        ASSERT_TRUE(impl->getId().equal(expectedId(funcA)));
+        ASSERT_EQ(impl->getId(), expectedId(funcA));
 
         for (Offset offset: {-8, -4, 0, +4, +8})
         {
@@ -62,7 +62,7 @@ protected:
                     EXPECT_CALL(mock, get_register(src))
                             .WillRepeatedly(Return(src_value));
                     storeTest(mock, src_value, base_addr + offset);
-                    impl->exec(&mock, &code);
+                    impl->exec(&mock, code.code);
                 }
             }
         }
