@@ -22,7 +22,7 @@ opcode::opcode_t func7) {
 }
 
 
-consteval opcode::opcode_t make_func(
+constexpr opcode::opcode_t make_func(
         opcode::OpcodeType opType,
         opcode::opcode_t func3,
         opcode::opcode_t func7)
