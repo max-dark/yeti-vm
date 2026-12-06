@@ -186,7 +186,7 @@ struct basic_vm: public HartInterface
 private:
     /// get pointer to current instruction
     [[nodiscard]]
-    const opcode::Decoder* get_current() const;
+    const opcode::opcode_t *get_current() const;
 
     using init_flags_t = std::uint8_t;
     enum InitFlag: init_flags_t

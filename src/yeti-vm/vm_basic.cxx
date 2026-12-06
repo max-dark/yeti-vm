@@ -201,36 +201,23 @@ void basic_vm::run_step()
     {
         throw unknown_instruction{std::format("unable fetch instruction from {:08x}", get_pc())};
     }
-    auto handler = opcodes.find_handler(current);
+    auto* handler = opcodes.find_handler(*current);
     if (!handler) [[unlikely]]
     {
-        throw unknown_instruction{std::format("unable find handler for {:08x}", current->code)};
+        throw unknown_instruction{std::format("unable find handler for {:08x}", *current)};
     }
     if (is_debugging_enabled()) [[unlikely]]
     {
         std::cout
                 << std::setw( 8) << std::setfill('0') << std::right << get_pc() << ' '
                 << std::setw(10) << std::setfill(' ') << std::left << handler->mnemonic()
-                << std::setw(20) << std::setfill(' ') << std::left << handler->disassemblyArgs(current)
-                << std::setw(10) << std::right << std::hex << get_register(current->get_rd())
-                << std::setw(10) << std::right << std::hex << get_register(current->get_rs1())
-                << std::setw(10) << std::right << std::hex << get_register(current->get_rs2())
+                << std::setw(20) << std::setfill(' ') << std::left << handler->disassemblyArgs(*current)
+                << std::endl
         ;
     }
-    handler->exec(this, current);
-    if (is_debugging_enabled()) [[unlikely]]
-    {
-        std::cout
-                << std::setw(10) << std::right << std::hex << get_register(current->get_rd())
-                << std::setw(10) << std::right << std::hex << get_register(current->get_rs1())
-                << std::setw(10) << std::right << std::hex << get_register(current->get_rs2())
-                << std::endl;
-    }
+    auto next_pc = handler->exec(this, *current);
 
-    if (!handler->skip()) [[likely]]
-    {
-        inc_pc();
-    }
+    set_pc(next_pc);
 }
 
 void basic_vm::run()
@@ -335,10 +322,10 @@ bool basic_vm::is_initialized() const
     return initFlags == ALL_FLAGS_MASK;
 }
 
-const opcode::Decoder *basic_vm::get_current() const
+const opcode::opcode_t *basic_vm::get_current() const
 {
     const auto * ptr = get_ptr_ro(get_pc(), sizeof(opcode::opcode_t));
-    return ptr->get_ro_ptr<opcode::Decoder>(get_pc());
+    return ptr->get_ro_ptr<opcode::opcode_t>(get_pc());
 }
 
 bool basic_vm::set_ro_base(address_t base)
@@ -450,28 +437,13 @@ void basic_vm::dump_state(std::ostream &dump) const
         auto code = get_current();
         if (code)
         {
-            auto handler = opcodes.find_handler(code);
-            dump << "current: " << vm::opcode::get_op_id(static_cast<vm::opcode::OpcodeType>(code->get_code())) << std::endl;
-            dump << "\tcode: " << std::hex << code->code << std::endl;
+            auto handler = opcodes.find_handler(*code);
+            dump << "current: " << vm::opcode::get_op_id(static_cast<vm::opcode::OpcodeType>(*code)) << std::endl;
+            dump << "\tcode: " << std::hex << *code << std::endl;
             dump << "\thandler: " << (handler ? "found" : "not found" ) << std::endl;
-
-            dump
-                    << "\trd  = " << std::setw(4) << vm::get_register_alias(code->get_rd())
-                    << std::endl
-                    << "\trs1 = " << std::setw(4) << vm::get_register_alias(code->get_rs1())
-                    << std::endl
-                    << "\trs2 = " << std::setw(4) << vm::get_register_alias(code->get_rs2())
-                    << std::endl
-                    << std::hex
-                    << "\ti = " << std::setw(4) << code->decode_i_u() << std::endl
-                    << "\tb = " << std::setw(4) << code->decode_b_u() << std::endl
-                    << "\tj = " << std::setw(4) << code->decode_j_u() << std::endl
-                    << "\ts = " << std::setw(4) << code->decode_s_u() << std::endl
-                    << "\tu = " << std::setw(4) << code->decode_u_u() << std::endl
-                ;
             if (handler)
             {
-                dump << "\tdecoded: " << handler->mnemonic() << "\t" << handler->disassemblyArgs(code) << std::endl;
+                dump << "\tdecoded: " << handler->mnemonic() << "\t" << handler->disassemblyArgs(*code) << std::endl;
             }
         }
         else

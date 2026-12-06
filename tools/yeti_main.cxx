@@ -253,9 +253,9 @@ void disasm(const vm::program_code_t &code)
     for (size_t i = 0; i < code.size(); i+= sizeof(Decoder)) {
         const auto *p = code.data() + i;
         auto *op = reinterpret_cast<const Decoder*>(p);
-        auto handler = registry.find_handler(op);
+        auto handler = registry.find_handler(op->code);
         auto mnemonic = handler ? handler->mnemonic() : "UNKNOWN"sv;
-        auto args = handler ? handler->disassemblyArgs(op) : "UNKNOWN"s;
+        auto args = handler ? handler->disassemblyArgs(op->code) : "UNKNOWN"s;
         std::cout << std::hex
                   << std::setw(8) << std::setfill('0') << std::right << i
                   << "  "

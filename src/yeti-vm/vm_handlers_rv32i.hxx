@@ -75,9 +75,6 @@ struct auipc: public rv32core::RV32CoreHandler<opcode::AUIPC, opcode::U_TYPE> {
 /// jump and link, stores return address in dest
 /// asm: jal dest, const
 struct jal: public rv32core::RV32CoreHandler<opcode::JAL, opcode::J_TYPE> {
-    [[nodiscard]]
-    bool skip() const final { return true; }
-
     static opcode::signed_t get_data(const opcode::Decoder* code)
     {
         return std::bit_cast<opcode::signed_t>(code->decode_j());
@@ -95,19 +92,24 @@ struct jal: public rv32core::RV32CoreHandler<opcode::JAL, opcode::J_TYPE> {
     }
     void exec(HartInterface *vm, const opcode::Decoder* current) const override
     {
+        // nothing here
+    }
+
+    HartInterface::address_t next_pc(HartInterface* vm, const opcode::Decoder* current) const final
+    {
         auto dest = current->get_rd();
         auto offset = get_data(current);
         auto pc_value = vm->get_pc();
         vm->set_register(dest, pc_value + sizeof(opcode::opcode_t));
-        vm->jump_to(offset); // @see 2.5.1 "Unconditional jumps"
+
+        return vm->get_pc() + offset; // @see 2.5.1 "Unconditional jumps"
     }
+
 };
 
 /// jump and link by register
 /// asm: jalr dest, src, const
 struct jalr: public rv32core::RV32CoreHandler<opcode::JALR, opcode::I_TYPE, 0b0000> {
-    // [[nodiscard]]
-    // bool skip() const final { return true; }
 
     static opcode::signed_t get_data(const opcode::Decoder* code)
     {
@@ -127,6 +129,11 @@ struct jalr: public rv32core::RV32CoreHandler<opcode::JALR, opcode::I_TYPE, 0b00
     }
     void exec(HartInterface *vm, const opcode::Decoder* current) const override
     {
+        // nothing here
+    }
+
+    HartInterface::address_t next_pc(HartInterface* vm, const opcode::Decoder* current) const final
+    {
         auto dest = current->get_rd();
         auto src = current->get_rs1();
         auto offset = get_data(current);
@@ -134,16 +141,13 @@ struct jalr: public rv32core::RV32CoreHandler<opcode::JALR, opcode::I_TYPE, 0b00
         auto base = vm->get_register(src);
 
         vm->set_register(dest, pc_value + sizeof(opcode::opcode_t));
-        vm->jump_abs((base + offset) & (~1u)); // @see 2.5.1 "Unconditional jumps"
+        return (base + offset) & (~1u); // @see 2.5.1 "Unconditional jumps"
     }
 };
 
 /// branch (conditional jump)
 template<opcode::opcode_t Type>
 struct branch: public rv32core::RV32CoreHandler<opcode::BRANCH, opcode::B_TYPE, Type> {
-    [[nodiscard]]
-    bool skip() const final { return true; }
-
     [[nodiscard]]
     std::string disassemblyArgs(const opcode::Decoder* code) const override
     {
@@ -162,11 +166,15 @@ struct branch: public rv32core::RV32CoreHandler<opcode::BRANCH, opcode::B_TYPE, 
     virtual bool compare(register_t lhs, register_t rhs) const = 0;
     void exec(HartInterface *vm, const opcode::Decoder* current) const override
     {
+    }
+
+    HartInterface::address_t next_pc(HartInterface* vm, const opcode::Decoder* current) const final
+    {
         auto lhs = vm->get_register(current->get_rs1());
         auto rhs = vm->get_register(current->get_rs2());
         auto offset = get_data(current);
 
-        vm->jump_if(compare(lhs, rhs), offset);
+        return vm->get_pc() + (compare(lhs, rhs)? offset : sizeof(opcode::Decoder));
     }
 };
 
@@ -786,7 +794,13 @@ struct and_r : int_r<0b0111, 0> {
 
 /// MISC-MEM group
 template<opcode::opcode_t Type>
-struct misc_mem: public rv32core::RV32CoreHandler<opcode::MISC_MEM, opcode::I_TYPE, Type> {};
+struct misc_mem: public rv32core::RV32CoreHandler<opcode::MISC_MEM, opcode::I_TYPE, Type>
+{
+    [[nodiscard]] std::string disassemblyArgs(const opcode::Decoder */*code*/) const override
+    {
+        return "";
+    }
+};
 
 /// sync data memory
 struct fence  : misc_mem<0b0000> {
@@ -822,9 +836,9 @@ struct env_call: public rv32core::RV32CoreHandler<opcode::SYSTEM, opcode::I_TYPE
         return "env";
     }
     [[nodiscard]]
-    std::string disassemblyArgs(opcode::opcode_t code) const override
+    std::string disassemblyArgs(const opcode::Decoder *code) const override
     {
-        auto args = opcode::get_bits(code, 20, 12);
+        auto args = opcode::get_bits(code->code, 20, 12);
         switch (args)
         {
             case 0: return "call";
@@ -858,6 +872,16 @@ struct csr: public rv32core::RV32CoreHandler<opcode::SYSTEM, opcode::I_TYPE, Typ
         auto csr_id = current->decode_i_u();
 
         return exec(vm, csr_id, src_id, dst_id);
+    }
+
+    [[nodiscard]]
+    std::string disassemblyArgs(const opcode::Decoder *current) const override
+    {
+        auto src_id = std::string{get_register_alias(current->get_rs1())} + " (" + std::to_string(current->get_rs1()) + ")";
+        auto dst_id = std::string{get_register_alias(current->get_rd())};
+        auto csr_id = current->decode_i_u();
+
+        return "csr = " + opcode::to_hex(csr_id) + ", rd = " + dst_id + ", rs = " + src_id;
     }
 };
 

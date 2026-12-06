@@ -134,6 +134,7 @@ struct HandlerRegistry
     inline bool register_handler()
     {
         static_assert(std::is_base_of_v<HandlerInterface, Handler>, "Wrong type of Handler");
+        static_assert(not std::is_abstract_v<Handler>, "Handler is abstract");
         return register_handler(std::make_shared<Handler>());
     }
     /// register handler by pointer
