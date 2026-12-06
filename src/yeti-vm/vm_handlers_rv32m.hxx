@@ -33,15 +33,13 @@ struct math: public rv32core::RV32CoreHandler<opcode::OP, opcode::R_TYPE, Type, 
     }
     [[nodiscard]]
     virtual register_t calculate(register_t lhs, register_t rhs) const = 0;
-    HartInterface::address_t exec(HartInterface *vm, const opcode::Decoder* current) const override
+    void exec(HartInterface *vm, const opcode::Decoder* current) const override
     {
         auto dest = current->get_rd();
         auto lhs = vm->get_register(current->get_rs1());
         auto rhs = vm->get_register(current->get_rs2());
 
         vm->set_register(dest, calculate(lhs, rhs));
-
-        return vm->get_pc() + 4;
     }
 };
 
