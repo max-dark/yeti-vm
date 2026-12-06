@@ -48,10 +48,17 @@ struct RV32CoreHandler: public GenericHandler<BaseGroupId, Format, make_mask(Fun
     HartInterface::address_t exec(HartInterface* hart, opcode::opcode_t instr) const override {
         const opcode::Decoder decoder{instr};
 
-        return exec(hart, &decoder);
+        exec(hart, &decoder);
+
+        return next_pc(hart, &decoder);
     }
 
-    virtual HartInterface::address_t exec(HartInterface* vm, const opcode::Decoder* current) const = 0;
+    virtual void exec(HartInterface* vm, const opcode::Decoder* current) const = 0;
+
+    virtual HartInterface::address_t next_pc(HartInterface* vm, const opcode::Decoder* /*current*/) const
+    {
+        return vm->get_pc() + sizeof(opcode::Decoder);
+    }
 
     [[nodiscard]]
     virtual std::string disassemblyArgs(const opcode::Decoder* code) const = 0;
