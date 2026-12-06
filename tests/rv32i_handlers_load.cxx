@@ -38,7 +38,7 @@ protected:
         };
     }
 
-    static vm::InstructionId expectedId(Code funcA)
+    static InstructionId expectedId(Code funcA)
     {
         return make_id(GroupId::LOAD, Format::I_TYPE, funcA);
     }
@@ -46,7 +46,7 @@ protected:
     using LoadTest = vm::register_t(MockVM&, Sequence&, vm::register_t, Address);
     static void testLoad(vm::HandlerInterface* impl, Code funcA, LoadTest loadTest)
     {
-        ASSERT_TRUE(impl->getId().equal(expectedId(funcA)));
+        ASSERT_EQ(impl->getId(), expectedId(funcA));
 
         for (Offset offset: { -8, -4, 0, +4, +8 })
         {
@@ -66,7 +66,7 @@ protected:
                     vm::register_t value = loadTest(mock, get_block, rs1_value, rs2_value + offset);
                     EXPECT_CALL(mock, set_register(dest, value))
                         .InSequence(get_block);
-                    impl->exec(&mock, &code);
+                    impl->exec(&mock, code.code);
                 }
             }
         }

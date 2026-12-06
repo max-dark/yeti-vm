@@ -2,6 +2,7 @@
 
 #include <yeti-vm/vm_opcode.hxx>
 #include <yeti-vm/vm_handler.hxx>
+#include <yeti-vm/vm_handlers_core.hxx>
 #include <concepts>
 #include <ranges>
 
@@ -39,8 +40,9 @@ protected:
     }
 
 protected:
-    static constexpr ExtId NoFuncA = vm::NoFuncA;
-    static constexpr ExtId NoFuncB = vm::NoFuncB;
+    using InstructionId = vm::HandlerInterface::InstructionId;
+    static constexpr ExtId NoFuncA = vm::rv32core::NoFunc3;
+    static constexpr ExtId NoFuncB = vm::rv32core::NoFunc7;
 
     template<vm::HandlerImplementation Type>
     [[nodiscard]]
@@ -55,13 +57,13 @@ protected:
     {
         return ptr.get();
     }
-    static vm::InstructionId make_id(GroupId groupId, Format format,
+    static InstructionId make_id(GroupId groupId, Format format,
                                      ExtId extA = NoFuncA,
                                      ExtId extB = NoFuncB)
     {
         return {
-            groupId, format,
-            extA, extB
+            .mask = vm::rv32core::make_mask(extA, extB),
+            .func = vm::rv32core::make_func(groupId, extA, extB),
         };
     }
 

@@ -2,6 +2,7 @@
 
 #include "rv32_vm_mocks.hxx"
 
+#include <yeti-vm/vm_handlers_core.hxx>
 #include <yeti-vm/vm_handlers_rv32m.hxx>
 
 #include <ranges>
@@ -36,6 +37,7 @@ concept Implementation = std::is_base_of_v<vm::HandlerInterface, Handler>;
 class RV32Ext_IntMath: public ::testing::Test
 {
 protected:
+    using InstructionId = vm::HandlerInterface::InstructionId;
     static constexpr ExtId funcB = 0b000'0001;
     static Decoder encode(RegId dest, RegId lhs, RegId rhs, ExtId funcA)
     {
@@ -47,11 +49,11 @@ protected:
         return Decoder{ code };
     }
 
-    static vm::InstructionId expectedId(ExtId funcA)
+    static InstructionId expectedId(ExtId funcA)
     {
         return {
-                GroupId::OP, Format::R_TYPE,
-                funcA, funcB
+            .mask = vm::rv32core::make_mask(funcA, funcB),
+            .func = vm::rv32core::make_func(GroupId::OP, funcA, funcB),
         };
     }
 
@@ -64,7 +66,7 @@ protected:
 
     static void integrationTest(vm::HandlerInterface* impl, ExtId extId)
     {
-        ASSERT_TRUE(impl->getId().equal(expectedId(extId)));
+        ASSERT_EQ(impl->getId(), expectedId(extId));
 
         MockVM mockVm;
 
@@ -87,7 +89,7 @@ protected:
             .Times(1)
             .After(get_lhs, get_rhs);
 
-        impl->exec(&mockVm, &code);
+        impl->exec(&mockVm, code.code);
     }
 };
 

@@ -33,7 +33,7 @@ protected:
                             , funcA)
         };
     }
-    static vm::InstructionId expectedId(Code funcA)
+    static InstructionId expectedId(Code funcA)
     {
         return make_id(GroupId::BRANCH, Format::B_TYPE, funcA);
     }
@@ -41,7 +41,7 @@ protected:
     using CompareTest = void(MockVM&, vm::register_t, vm::register_t, Offset);
     static void branch(vm::HandlerInterface* impl, Code funcA, CompareTest compareTest)
     {
-        ASSERT_TRUE(impl->getId().equal(expectedId(funcA)));
+        ASSERT_EQ(impl->getId(), expectedId(funcA));
 
         for (Offset offset: { -8, -4, 0, +4, +8 })
         {
@@ -58,7 +58,7 @@ protected:
                     EXPECT_CALL(mock, get_register(rs2))
                             .WillRepeatedly(Return(rs2_value));
                     compareTest(mock, rs1_value, rs2_value, offset);
-                    impl->exec(&mock, &code);
+                    impl->exec(&mock, code.code);
                 }
             }
         }
