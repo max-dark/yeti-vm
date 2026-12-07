@@ -19,6 +19,8 @@ using ::testing::Return;
  *  addr = pc + imm
  *  throws exception if not aligned:
  *  ok = addr % 4 == 0
+ *
+ *  @todo rewrite with parametrized tests
  */
 class RV32I_Handler_Branch
         : public RV32I_Handler
@@ -38,7 +40,7 @@ protected:
         return make_id(GroupId::BRANCH, Format::B_TYPE, funcA);
     }
 
-    using CompareTest = void(MockVM&, vm::register_t, vm::register_t, Offset);
+    using CompareTest = bool(MockVM&, vm::register_t, vm::register_t, Offset);
     static void branch(vm::HandlerInterface* impl, Code funcA, CompareTest compareTest)
     {
         ASSERT_EQ(impl->getId(), expectedId(funcA));
@@ -57,8 +59,12 @@ protected:
                             .WillRepeatedly(Return(rs1_value));
                     EXPECT_CALL(mock, get_register(rs2))
                             .WillRepeatedly(Return(rs2_value));
-                    compareTest(mock, rs1_value, rs2_value, offset);
-                    impl->exec(&mock, code.code);
+                    EXPECT_CALL(mock, get_pc()).WillOnce(Return(0));
+
+                    auto taken = compareTest(mock, rs1_value, rs2_value, offset);
+                    vm::HandlerInterface::address_t expected_pc = 0u + (taken ? offset : 4u);;
+                    auto next_pc = impl->exec(&mock, code.code);
+                    ASSERT_EQ(expected_pc, next_pc);
                 }
             }
         }
@@ -70,7 +76,7 @@ TEST_F(RV32I_Handler_Branch, IfEqual)
     auto test =
     ([](MockVM &mock, vm::register_t rs1, vm::register_t rs2, Offset value)
     {
-        EXPECT_CALL(mock, jump_if(rs1 == rs2, value));
+        return rs1 == rs2;
     });
     constexpr Code funcA = 0b0000;
     branch(create<beq>(), funcA, test);
@@ -81,7 +87,7 @@ TEST_F(RV32I_Handler_Branch, IfNotEqual)
     auto test =
     ([](MockVM &mock, vm::register_t rs1, vm::register_t rs2, Offset value)
     {
-        EXPECT_CALL(mock, jump_if(rs1 != rs2, value));
+        return rs1 != rs2;
     });
     constexpr Code funcA = 0b0001;
     branch(create<bne>(), funcA, test);
@@ -92,7 +98,7 @@ TEST_F(RV32I_Handler_Branch, IfLessSigned)
     auto test = 
     ([](MockVM &mock, vm::register_t rs1, vm::register_t rs2, Offset value)
     {
-        EXPECT_CALL(mock, jump_if(r_bits::to_signed(rs1) < r_bits::to_signed(rs2), value));
+        return r_bits::to_signed(rs1) < r_bits::to_signed(rs2);
     });
     constexpr Code funcA = 0b0100;
     branch(create<blt>(), funcA, test);
@@ -103,7 +109,7 @@ TEST_F(RV32I_Handler_Branch, IfGreatOrEqualSigned)
     auto test =
     ([](MockVM &mock, vm::register_t rs1, vm::register_t rs2, Offset value)
     {
-        EXPECT_CALL(mock, jump_if(r_bits::to_signed(rs1) >= r_bits::to_signed(rs2), value));
+        return r_bits::to_signed(rs1) >= r_bits::to_signed(rs2);
     });
     constexpr Code funcA = 0b0101;
     branch(create<bge>(), funcA,test);
@@ -114,7 +120,7 @@ TEST_F(RV32I_Handler_Branch, IfLessUnsigned)
     auto test =
     ([](MockVM &mock, vm::register_t rs1, vm::register_t rs2, Offset value)
     {
-        EXPECT_CALL(mock, jump_if((rs1) < (rs2), value));
+        return (rs1) < (rs2);
     });
     constexpr Code funcA = 0b0110;
     branch(create<bltu>(), funcA,test);
@@ -125,7 +131,7 @@ TEST_F(RV32I_Handler_Branch, IfGreatOrEqualUnsigned)
     auto test = 
     ([](MockVM &mock, vm::register_t rs1, vm::register_t rs2, Offset value)
     {
-        EXPECT_CALL(mock, jump_if((rs1) >= (rs2), value));
+        return (rs1) >= (rs2);
     });
     constexpr Code funcA = 0b0111;
     branch(create<bgeu>(), funcA, test);
