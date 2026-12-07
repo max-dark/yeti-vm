@@ -99,9 +99,9 @@ TEST_F(RV32I_Handler_Impl, JumpAndLink)
                 EXPECT_CALL(mock, get_pc())
                     .WillRepeatedly(Return(ptr));
                 EXPECT_CALL(mock, set_register(rd, ptr + 4));
-                EXPECT_CALL(mock, jump_to(o));
 
-                impl->exec(&mock, parser.code);
+                auto pc = impl->exec(&mock, parser.code);
+                ASSERT_EQ(pc, ptr + o);
             }
         }
     }
@@ -146,9 +146,9 @@ TEST_F(RV32I_Handler_Impl, JumpAndLinkRegister)
                 EXPECT_CALL(mock, get_pc())
                         .WillRepeatedly(Return(ptr));
                 EXPECT_CALL(mock, set_register(rd, ptr + 4));
-                EXPECT_CALL(mock, jump_abs(rs1_value + o));
 
-                impl->exec(&mock, parser.code);
+                auto pc = impl->exec(&mock, parser.code);
+                ASSERT_EQ(pc, rs1_value + o);
 
                 rs1 = (rs1 + 1) % vm::register_count;
             }
