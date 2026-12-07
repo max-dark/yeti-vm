@@ -15,7 +15,7 @@ class RV32I_Handler_Impl: public RV32I_Handler {};
 
 TEST_F(RV32I_Handler_Impl, LoadUpperImmediate)
 {
-    MockVM mock;
+    MockVM::Strict mock;
     auto impl = create<lui>();
 
     auto& id = impl->getId();
@@ -38,7 +38,7 @@ TEST_F(RV32I_Handler_Impl, LoadUpperImmediate)
 
 TEST_F(RV32I_Handler_Impl, AddUpperImmediateToPC)
 {
-    MockVM mock;
+    MockVM::Strict mock;
     auto impl = create<auipc>();
 
     auto& id = impl->getId();
@@ -66,7 +66,7 @@ TEST_F(RV32I_Handler_Impl, AddUpperImmediateToPC)
 
 TEST_F(RV32I_Handler_Impl, JumpAndLink)
 {
-    MockVM mock;
+    MockVM::Strict mock;
     // jal instruction ...
     auto impl = create<jal>();
 
@@ -109,7 +109,7 @@ TEST_F(RV32I_Handler_Impl, JumpAndLink)
 
 TEST_F(RV32I_Handler_Impl, JumpAndLinkRegister)
 {
-    MockVM mock;
+    MockVM::Strict mock;
     // jalr instruction ...
     auto impl = create<jalr>();
 

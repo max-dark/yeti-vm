@@ -104,7 +104,7 @@ protected:
             for (RegId src = 0; src < vm::register_count; ++src)
             for (Offset offset: { -8, -4, 0, +4, +8 })
             {
-                MockVM mockVm;
+                MockVM::Strict mockVm;
                 TestParams thisTest{};
                 thisTest.dest = dest;
                 thisTest.src = src;

@@ -36,7 +36,7 @@ TEST_F(RV32I_Handler_MiscMem, Fence)
 
     ASSERT_EQ(impl->getId(), expectedId(funcA));
     auto code = encode(funcA);
-    MockVM mockVm;
+    MockVM::Strict mockVm;
 
     EXPECT_CALL(mockVm, barrier());
     impl->exec(&mockVm, code.code);
@@ -49,7 +49,7 @@ TEST_F(RV32I_Handler_MiscMem, FenceI)
 
     ASSERT_EQ(impl->getId(), expectedId(funcA));
     auto code = encode(funcA);
-    MockVM mockVm;
+    MockVM::Strict mockVm;
 
     EXPECT_CALL(mockVm, barrier());
     impl->exec(&mockVm, code.code);

@@ -47,7 +47,7 @@ protected:
             for (Offset value: std::views::iota(-7) | std::views::take(15))
             {
                 Sequence calculate;
-                MockVM mockVm;
+                MockVM::Strict mockVm;
 
                 // TODO: values for (id_lhs == id_rhs) should be same (?)
                 Code lhs = value * id_dst + (id_lhs * id_rhs);

@@ -40,7 +40,7 @@ TEST_F(RV32I_Handler_System, EnvCall)
 
     ASSERT_EQ(impl->getId(), (expectedId(funcA)));
     auto code = encode(funcA, 0, 0, 0);
-    MockVM mockVm;
+    MockVM::Strict mockVm;
 
     EXPECT_CALL(mockVm, syscall());
     impl->exec(&mockVm, code.code);
@@ -53,7 +53,7 @@ TEST_F(RV32I_Handler_System, EnvBreak)
 
     ASSERT_EQ(impl->getId(), (expectedId(funcA)));
     auto code = encode(funcA, 0, 0, 1);
-    MockVM mockVm;
+    MockVM::Strict mockVm;
 
     EXPECT_CALL(mockVm, debug());
     impl->exec(&mockVm, code.code);
@@ -72,7 +72,7 @@ TEST_F(RV32I_Handler_System, CSR_RW)
         vm::register_t src_val = 0;
         register_no src = RegAlias::t0;
         auto code = encode(funcA, dst, src, csr_id);
-        MockVM mockVm;
+        MockVM::Strict mockVm;
 
         Sequence csr;
         EXPECT_CALL(mockVm, get_register(src))
@@ -104,7 +104,7 @@ TEST_F(RV32I_Handler_System, CSR_RS)
         vm::register_t src_val = 0;
         register_no dst = RegAlias::t0;
         auto code = encode(funcA, dst, src, csr_id);
-        MockVM mockVm;
+        MockVM::Strict mockVm;
 
         Sequence csr_get, csr_set;
         Expectation was_read = EXPECT_CALL(mockVm, control_get(csr_id, _))
@@ -141,7 +141,7 @@ TEST_F(RV32I_Handler_System, CSR_RC)
         vm::register_t src_val = 0;
         register_no dst = RegAlias::t0;
         auto code = encode(funcA, dst, src, csr_id);
-        MockVM mockVm;
+        MockVM::Strict mockVm;
 
         Sequence csr_get, csr_set;
         Expectation was_read = EXPECT_CALL(mockVm, control_get(csr_id, _))
@@ -177,7 +177,7 @@ TEST_F(RV32I_Handler_System, CSR_RW_I)
         vm::register_t csr_id = 0;
         register_no src = 0xef & 0b0001'1111; // uImm[4:0]
         auto code = encode(funcA, dst, src, csr_id);
-        MockVM mockVm;
+        MockVM::Strict mockVm;
 
         Sequence csr;
         if (dst > 0) // should do not read CSR if dst == "zero"
@@ -205,7 +205,7 @@ TEST_F(RV32I_Handler_System, CSR_RS_I)
         vm::register_t src_val = 0;
         register_no dst = RegAlias::t0;
         auto code = encode(funcA, dst, src, csr_id);
-        MockVM mockVm;
+        MockVM::Strict mockVm;
 
         Sequence csr_get;
         Expectation was_read = EXPECT_CALL(mockVm, control_get(csr_id, _))
@@ -238,7 +238,7 @@ TEST_F(RV32I_Handler_System, CSR_RC_I)
         vm::register_t src_val = 0;
         register_no dst = RegAlias::t0;
         auto code = encode(funcA, dst, src, csr_id);
-        MockVM mockVm;
+        MockVM::Strict mockVm;
 
         Sequence csr_get;
         Expectation was_read = EXPECT_CALL(mockVm, control_get(csr_id, _))

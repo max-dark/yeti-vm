@@ -8,8 +8,7 @@ namespace tests::rv32i
 using namespace vm::rv32i;
 
 using vm::bit_tools::bits;
-using ::testing::StrictMock;
-using MockType = ::testing::StrictMock<MockVM>;
+using MockType = MockVM::Strict;
 using ::testing::_;
 using ::testing::Args;
 using ::testing::SetArgReferee;

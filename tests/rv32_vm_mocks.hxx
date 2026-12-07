@@ -10,6 +10,8 @@ namespace tests::rv32_vm
 
 struct MockVM: public vm::HartInterface
 {
+    using Strict = ::testing::StrictMock<MockVM>;
+
     MOCK_METHOD(void, halt, (), (override));
 
     MOCK_METHOD(void, jump_to, (offset_t value), (override));

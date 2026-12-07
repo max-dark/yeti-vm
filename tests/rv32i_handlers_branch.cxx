@@ -49,7 +49,7 @@ protected:
             {
                 for (RegId rs2 = 0; rs2 < vm::register_count; ++rs2)
                 {
-                    MockVM mock;
+                    MockVM::Strict mock;
                     vm::register_t rs1_value = rs1 * offset;
                     vm::register_t rs2_value = rs2 * offset;
                     auto code = encode(rs1, rs2, offset, funcA);

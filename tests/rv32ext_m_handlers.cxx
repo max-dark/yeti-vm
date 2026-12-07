@@ -68,7 +68,7 @@ protected:
     {
         ASSERT_EQ(impl->getId(), expectedId(extId));
 
-        MockVM mockVm;
+        MockVM::Strict mockVm;
 
         RegId id_dst = 1;
         RegId id_lhs = 2;
