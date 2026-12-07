@@ -68,7 +68,7 @@ protected:
     {
         ASSERT_EQ(impl->getId(), expectedId(extId));
 
-        MockVM::Strict mockVm;
+        MockVM::Strict mock;
 
         RegId id_dst = 1;
         RegId id_lhs = 2;
@@ -80,16 +80,18 @@ protected:
 
         Decoder code = encode(id_dst, id_lhs, id_rhs, extId);
 
-        Expectation get_lhs = EXPECT_CALL(mockVm, get_register(id_lhs))
+        Expectation get_lhs = EXPECT_CALL(mock, get_register(id_lhs))
             .WillOnce(Return(lhs));
-        Expectation get_rhs = EXPECT_CALL(mockVm, get_register(id_rhs))
+        Expectation get_rhs = EXPECT_CALL(mock, get_register(id_rhs))
             .WillOnce(Return(rhs));
 
-        EXPECT_CALL(mockVm, set_register(id_dst, _))
+        EXPECT_CALL(mock, set_register(id_dst, _))
             .Times(1)
             .After(get_lhs, get_rhs);
 
-        impl->exec(&mockVm, code.code);
+        EXPECT_CALL(mock, get_pc()).WillOnce(Return(0));
+
+        impl->exec(&mock, code.code);
     }
 };
 

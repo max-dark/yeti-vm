@@ -78,6 +78,7 @@ protected:
                     .WillOnce(Return())
                 ;
 
+                EXPECT_CALL(mockVm, get_pc()).WillOnce(Return(0));
                 impl->exec(&mockVm, code.code);
             }
         }

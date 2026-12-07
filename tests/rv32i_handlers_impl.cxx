@@ -32,6 +32,7 @@ TEST_F(RV32I_Handler_Impl, LoadUpperImmediate)
         ASSERT_EQ(parser.get_code(), impl->getGroupId());
 
         EXPECT_CALL(mock, set_register(r_id, imm));
+        EXPECT_CALL(mock, get_pc()).WillOnce(Return(0));
         impl->exec(&mock, parser.code);
     }
 }

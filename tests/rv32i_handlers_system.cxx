@@ -43,6 +43,7 @@ TEST_F(RV32I_Handler_System, EnvCall)
     MockVM::Strict mockVm;
 
     EXPECT_CALL(mockVm, syscall());
+    EXPECT_CALL(mockVm, get_pc()).WillOnce(Return(0));
     impl->exec(&mockVm, code.code);
 }
 
@@ -56,6 +57,7 @@ TEST_F(RV32I_Handler_System, EnvBreak)
     MockVM::Strict mockVm;
 
     EXPECT_CALL(mockVm, debug());
+    EXPECT_CALL(mockVm, get_pc()).WillOnce(Return(0));
     impl->exec(&mockVm, code.code);
 }
 
@@ -88,6 +90,7 @@ TEST_F(RV32I_Handler_System, CSR_RW)
         }
         EXPECT_CALL(mockVm, control_set(csr_id, src_val))
                 .InSequence(csr);
+        EXPECT_CALL(mockVm, get_pc()).WillOnce(Return(0));
         impl->exec(&mockVm, code.code);
     }
 }
@@ -107,6 +110,9 @@ TEST_F(RV32I_Handler_System, CSR_RS)
         MockVM::Strict mockVm;
 
         Sequence csr_get, csr_set;
+        EXPECT_CALL(mockVm, get_register(src))
+                .InSequence(csr_set)
+                .WillOnce(Return(0));
         Expectation was_read = EXPECT_CALL(mockVm, control_get(csr_id, _))
                 .InSequence(csr_get);
         EXPECT_CALL(mockVm, set_register(dst, _))
@@ -118,13 +124,11 @@ TEST_F(RV32I_Handler_System, CSR_RS)
         }
         else
         {
-            EXPECT_CALL(mockVm, get_register(src))
-                    .InSequence(csr_set)
-                    .WillOnce(Return(0));
             EXPECT_CALL(mockVm, control_set(csr_id, _))
                     .InSequence(csr_set)
                     .After(was_read);
         }
+        EXPECT_CALL(mockVm, get_pc()).WillOnce(Return(0));
         impl->exec(&mockVm, code.code);
     }
 }
@@ -144,6 +148,9 @@ TEST_F(RV32I_Handler_System, CSR_RC)
         MockVM::Strict mockVm;
 
         Sequence csr_get, csr_set;
+        EXPECT_CALL(mockVm, get_register(src))
+                .InSequence(csr_set)
+                .WillOnce(Return(0));
         Expectation was_read = EXPECT_CALL(mockVm, control_get(csr_id, _))
                 .InSequence(csr_get);
         EXPECT_CALL(mockVm, set_register(dst, _))
@@ -155,13 +162,11 @@ TEST_F(RV32I_Handler_System, CSR_RC)
         }
         else
         {
-            EXPECT_CALL(mockVm, get_register(src))
-                    .InSequence(csr_set)
-                    .WillOnce(Return(0));
             EXPECT_CALL(mockVm, control_set(csr_id, _))
                     .InSequence(csr_set)
                     .After(was_read);
         }
+        EXPECT_CALL(mockVm, get_pc()).WillOnce(Return(0));
         impl->exec(&mockVm, code.code);
     }
 }
@@ -189,6 +194,7 @@ TEST_F(RV32I_Handler_System, CSR_RW_I)
         }
         EXPECT_CALL(mockVm, control_set(csr_id, src))
                 .InSequence(csr);
+        EXPECT_CALL(mockVm, get_pc()).WillOnce(Return(0));
         impl->exec(&mockVm, code.code);
     }
 }
@@ -222,6 +228,7 @@ TEST_F(RV32I_Handler_System, CSR_RS_I)
             EXPECT_CALL(mockVm, control_set(csr_id, _))
                     .After(was_read);
         }
+        EXPECT_CALL(mockVm, get_pc()).WillOnce(Return(0));
         impl->exec(&mockVm, code.code);
     }
 }
@@ -255,6 +262,7 @@ TEST_F(RV32I_Handler_System, CSR_RC_I)
             EXPECT_CALL(mockVm, control_set(csr_id, _))
                     .After(was_read);
         }
+        EXPECT_CALL(mockVm, get_pc()).WillOnce(Return(0));
         impl->exec(&mockVm, code.code);
     }
 }

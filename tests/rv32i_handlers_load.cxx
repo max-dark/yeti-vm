@@ -65,6 +65,8 @@ protected:
                     vm::register_t value = loadTest(mock, get_block, rs1_value, rs2_value + offset);
                     EXPECT_CALL(mock, set_register(dest, value))
                         .InSequence(get_block);
+
+                    EXPECT_CALL(mock, get_pc()).WillOnce(Return(0));
                     impl->exec(&mock, code.code);
                 }
             }

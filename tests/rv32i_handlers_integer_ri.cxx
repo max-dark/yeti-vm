@@ -114,6 +114,7 @@ protected:
                 ShouldGetRegister(mockVm, src, r.src);
                 ShouldSetRegister(mockVm, dest, r.dest);
 
+                EXPECT_CALL(mockVm, get_pc()).WillOnce(Return(0));
                 impl->exec(&mockVm, r.code.code);
             }
         }

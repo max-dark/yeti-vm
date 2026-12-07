@@ -61,6 +61,8 @@ protected:
                     EXPECT_CALL(mock, get_register(src))
                             .WillRepeatedly(Return(src_value));
                     storeTest(mock, src_value, base_addr + offset);
+
+                    EXPECT_CALL(mock, get_pc()).WillOnce(Return(0));
                     impl->exec(&mock, code.code);
                 }
             }

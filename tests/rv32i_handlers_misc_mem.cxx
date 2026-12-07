@@ -39,6 +39,7 @@ TEST_F(RV32I_Handler_MiscMem, Fence)
     MockVM::Strict mockVm;
 
     EXPECT_CALL(mockVm, barrier());
+    EXPECT_CALL(mockVm, get_pc()).WillOnce(Return(0));
     impl->exec(&mockVm, code.code);
 }
 
@@ -52,6 +53,7 @@ TEST_F(RV32I_Handler_MiscMem, FenceI)
     MockVM::Strict mockVm;
 
     EXPECT_CALL(mockVm, barrier());
+    EXPECT_CALL(mockVm, get_pc()).WillOnce(Return(0));
     impl->exec(&mockVm, code.code);
 }
 
