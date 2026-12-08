@@ -83,7 +83,7 @@ void basic_vm::read_memory(basic_vm::address_t from, uint8_t size, register_t &v
     auto ptr = get_ptr_ro(from, size);
     if (!ptr) [[unlikely]]
     {
-        throw data_access_error{std::format("load: address {:08x} out of range", from)};;
+        throw data_access_error{std::format("load: address {:08x} out of range", from)};
     }
     if (size > sizeof(value)) [[unlikely]]
     {
@@ -338,6 +338,10 @@ bool basic_vm::is_initialized() const
 const opcode::Decoder *basic_vm::get_current() const
 {
     const auto * ptr = get_ptr_ro(get_pc(), sizeof(opcode::opcode_t));
+    if (not ptr) [[unlikely]]
+    {
+        return nullptr;
+    }
     return ptr->get_ro_ptr<opcode::Decoder>(get_pc());
 }
 

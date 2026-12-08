@@ -2,7 +2,7 @@
 
 set(YetiVersion_MAJOR 0)
 set(YetiVersion_MINOR 0)
-set(YetiVersion_PATCH 6)
+set(YetiVersion_PATCH 7)
 
 # Current version
 set(YetiVersion "${YetiVersion_MAJOR}.${YetiVersion_MINOR}.${YetiVersion_PATCH}")
