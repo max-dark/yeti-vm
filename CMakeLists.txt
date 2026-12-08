@@ -9,10 +9,10 @@ project(Yeti LANGUAGES CXX
 
 include(FetchContent)
 
-option(YETI_ENABLE_TESTS "Build tests" ON)
+option(YETI_ENABLE_TESTS "Build tests" OFF)
 option(YETI_ENABLE_ARCH_TESTS "Build riscv-arch-tests tests" OFF)
-option(YETI_ENABLE_TOOLS "Build tools" ON)
-option(YETI_ENABLE_EXAMPLES "Build examples" ON)
+option(YETI_ENABLE_TOOLS "Build tools" OFF)
+option(YETI_ENABLE_EXAMPLES "Build examples" OFF)
 option(YETI_ENABLE_INSTALL "Add install targets for libraries" ON)
 
 set(DOWNLOAD_BASE_DIR "${CMAKE_CURRENT_LIST_DIR}/vendor/" CACHE STRING "Base dir for downloads")
