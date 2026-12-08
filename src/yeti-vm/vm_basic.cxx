@@ -338,6 +338,10 @@ bool basic_vm::is_initialized() const
 const opcode::Decoder *basic_vm::get_current() const
 {
     const auto * ptr = get_ptr_ro(get_pc(), sizeof(opcode::opcode_t));
+    if (not ptr) [[unlikely]]
+    {
+        return nullptr;
+    }
     return ptr->get_ro_ptr<opcode::Decoder>(get_pc());
 }
 
