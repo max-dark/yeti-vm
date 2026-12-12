@@ -16,12 +16,6 @@ void basic_vm::halt()
 
 void basic_vm::jump_abs(basic_vm::address_t dest)
 {
-    if (dest % sizeof(opcode::opcode_t)) [[unlikely]]
-    {
-        throw code_access_error{
-            std::format("destination address({:08x}) should be aligned by instruction size", dest)
-        };
-    };
     set_pc(dest);
 }
 
@@ -146,6 +140,12 @@ register_t basic_vm::get_pc() const
 
 void basic_vm::set_pc(register_t value)
 {
+    if (value % sizeof(opcode::opcode_t)) [[unlikely]]
+    {
+        throw code_access_error{
+            std::format("destination address({:08x}) should be aligned by instruction size", value)
+        };
+    };
     if (!mmu.find_block(value, sizeof(opcode::opcode_t))) [[unlikely]]
     {
         throw code_access_error{std::format("destination address {:08x} outside code region", value)};
