@@ -9,14 +9,6 @@ struct hart_base : public HartInterface
 {
     void halt() override;
 
-    void jump_abs(address_t dest) override;
-
-    void jump_to(offset_t value) override;
-
-    void jump_if(bool condition, offset_t value) override;
-
-    void jump_if_abs(bool condition, address_t value) override;
-
     void syscall() override;
 
     void debug() override;

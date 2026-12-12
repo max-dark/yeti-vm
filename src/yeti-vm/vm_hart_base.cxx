@@ -7,26 +7,6 @@ void hart_base::halt()
 {
 }
 
-void hart_base::jump_abs(address_t dest)
-{
-    set_pc(dest);
-}
-
-void hart_base::jump_to(offset_t value)
-{
-    jump_abs(get_pc() + value);
-}
-
-void hart_base::jump_if(bool condition, offset_t value)
-{
-    if (condition) jump_to(value);
-}
-
-void hart_base::jump_if_abs(bool condition, address_t value)
-{
-    if (condition) jump_abs(value);
-}
-
 void hart_base::syscall()
 {
 }

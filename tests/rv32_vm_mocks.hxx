@@ -14,11 +14,6 @@ struct MockVM: public vm::HartInterface
 
     MOCK_METHOD(void, halt, (), (override));
 
-    MOCK_METHOD(void, jump_to, (offset_t value), (override));
-    MOCK_METHOD(void, jump_abs, (address_t value), (override));
-    MOCK_METHOD(void, jump_if, (bool condition, offset_t value), (override));
-    MOCK_METHOD(void, jump_if_abs, (bool condition, address_t value), (override));
-
     MOCK_METHOD(void, syscall, (), (override));
     MOCK_METHOD(void, debug, (), (override));
     MOCK_METHOD(void, control_get, (address_t csr_id, vm::register_t& value), (override));

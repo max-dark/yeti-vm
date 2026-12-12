@@ -38,18 +38,6 @@ struct basic_vm: public HartInterface
     /// stop VM
     void halt() final;
 
-    /// jump to absolute address
-    void jump_abs(address_t dest) override;
-
-    /// jump by offset
-    void jump_to(offset_t value) override;
-
-    /// conditional jump by offset
-    void jump_if(bool condition, offset_t value) override;
-
-    /// conditional jump
-    void jump_if_abs(bool condition, address_t value) override;
-
     /// system call
     void syscall() override;
 

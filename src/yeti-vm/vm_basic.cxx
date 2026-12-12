@@ -14,29 +14,6 @@ void basic_vm::halt()
     running = false;
 }
 
-void basic_vm::jump_abs(basic_vm::address_t dest)
-{
-    set_pc(dest);
-}
-
-void basic_vm::jump_to(basic_vm::offset_t value)
-{
-    auto dest = get_pc() + value;
-    jump_abs(dest);
-}
-
-void basic_vm::jump_if(bool condition, basic_vm::offset_t value)
-{
-    if (condition) jump_to(value);
-    else inc_pc();
-}
-
-void basic_vm::jump_if_abs(bool condition, basic_vm::address_t value)
-{
-    if (condition) jump_abs(value);
-    else inc_pc();
-}
-
 void basic_vm::syscall()
 {
     auto syscall_id = syscalls.get_syscall_id(this);
