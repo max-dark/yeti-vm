@@ -8,15 +8,6 @@ data_t extend_sign(data_t value, opcode_t code) {
     return sign ? bit_tools::bits<data_t>::extend_sign(value) : value;
 }
 
-size_t op_size(opcode_t code) {
-    if ((0b00000011 & code) != 0b0000011) return 1;
-    if ((0b00011100 & code) != 0b0011100) return 2;
-    if ((0b00111111 & code) == 0b0011111) return 3;
-    if ((0b01111111 & code) == 0b0111111) return 3;
-
-    return 0;
-}
-
 std::string_view get_op_id(OpcodeType code) {
     switch (code)
     {

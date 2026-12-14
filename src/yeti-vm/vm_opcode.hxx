@@ -250,9 +250,6 @@ struct Encoder
 };
 
 
-/// @see Instruction Length Encoding
-size_t op_size(opcode_t code);
-
 /// @see RV32/64G Instruction Set Listings
 constexpr opcode_t make_opcode(opcode_t i65, opcode_t i42)
 {
