@@ -130,11 +130,6 @@ void basic_vm::set_pc(register_t value)
     registers[RegAlias::pc] = value;
 }
 
-void basic_vm::inc_pc()
-{
-    set_pc(get_pc() + sizeof(opcode::opcode_t));
-}
-
 const memory_block *basic_vm::get_ptr_ro(address_t address, uint8_t size) const
 {
     if (address % size)

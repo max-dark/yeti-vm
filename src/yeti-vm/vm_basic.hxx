@@ -72,8 +72,6 @@ struct basic_vm: public HartInterface
     register_t get_pc() const override;
     /// set PC register value
     void set_pc(register_t value);
-    /// increment PC value
-    void inc_pc();
 
     /// get pointer to memory
     [[nodiscard]]
