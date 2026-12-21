@@ -122,7 +122,7 @@ void basic_vm::set_pc(register_t value)
         throw code_access_error{
             std::format("destination address({:08x}) should be aligned by instruction size", value)
         };
-    };
+    }
     if (!mmu.find_block(value, sizeof(opcode::opcode_t))) [[unlikely]]
     {
         throw code_access_error{std::format("destination address {:08x} outside code region", value)};
@@ -132,24 +132,20 @@ void basic_vm::set_pc(register_t value)
 
 const memory_block *basic_vm::get_ptr_ro(address_t address, uint8_t size) const
 {
-    if (address % size)
+    if (address % size) [[unlikely]]
     {
         throw data_access_error{std::format("address {:08x} is not aligned", address)};
     }
-    if (auto ptr = mmu.find_block(address, size))
-        return ptr;
-    return nullptr;
+    return mmu.find_block(address, size);
 }
 
 memory_block *basic_vm::get_ptr_rw(vm::HartInterface::address_t address, uint8_t size)
 {
-    if (address % size)
+    if (address % size) [[unlikely]]
     {
         throw data_access_error{std::format("address {:08x} is not aligned", address)};
     }
-    if (auto ptr = mmu.find_block(address, size))
-        return ptr;
-    return nullptr;
+    return mmu.find_block(address, size);
 }
 
 bool basic_vm::set_ro_size(size_t size)
