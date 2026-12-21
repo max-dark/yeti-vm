@@ -5,7 +5,7 @@
 #include "vm_interface_hart.hxx"
 #include "vm_interface_handler.hxx"
 #include "vm_syscall.hxx"
-#include "vm_memory.hxx"
+#include "vm_interface_memory.hxx"
 #include "vm_utility.hxx"
 
 #include <exception>

@@ -1,6 +1,6 @@
 #include <iostream>
 
-#include "yeti-vm/vm_memory.hxx"
+#include "yeti-vm/vm_interface_memory.hxx"
 #include "yeti-vm/vm_utility.hxx"
 
 using range = vm::memory_block::params;

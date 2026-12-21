@@ -1,4 +1,4 @@
-#include "vm_memory.hxx"
+#include "vm_interface_memory.hxx"
 
 namespace vm
 {
