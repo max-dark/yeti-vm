@@ -1,6 +1,6 @@
 #include "vm_hart_base.hxx"
 
-namespace vm::unstable
+namespace vm::core
 {
 
 void HartBase::halt()
@@ -55,4 +55,4 @@ void HartBase::set_pc(register_t value)
 {
     pc_reg = value;
 }
-} // namespace vm::unstable
+} // namespace vm::core

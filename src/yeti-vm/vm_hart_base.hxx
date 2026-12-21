@@ -3,7 +3,7 @@
 #include "vm_base_types.hxx"
 #include "vm_interface_hart.hxx"
 
-namespace vm::unstable
+namespace vm::core
 {
 struct HartBase : public HartInterface
 {
@@ -37,4 +37,4 @@ private:
     register_t pc_reg = 0;
 };
 
-} // namespace vm::unstable
+} // namespace vm::core
