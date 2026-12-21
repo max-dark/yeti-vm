@@ -1,7 +1,7 @@
 #include <yeti-vm/vm_shared.hxx>
 
 #include "yeti-vm/vm_opcode.hxx"
-#include "yeti-vm/vm_handler.hxx"
+#include "yeti-vm/vm_interface_handler.hxx"
 #include "yeti-vm/vm_basic.hxx"
 #include "yeti-vm/vm_handlers_rv32i.hxx"
 #include "yeti-vm/vm_handlers_rv32m.hxx"

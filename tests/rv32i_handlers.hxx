@@ -1,7 +1,7 @@
 #include "rv32_vm_mocks.hxx"
 
 #include <yeti-vm/vm_opcode.hxx>
-#include <yeti-vm/vm_handler.hxx>
+#include <yeti-vm/vm_interface_handler.hxx>
 #include <yeti-vm/vm_handlers_core.hxx>
 #include <concepts>
 #include <ranges>

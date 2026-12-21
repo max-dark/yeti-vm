@@ -1,6 +1,6 @@
 #pragma once
 
-#include "vm_handler.hxx"
+#include "vm_interface_handler.hxx"
 
 namespace vm::rv32core
 {
