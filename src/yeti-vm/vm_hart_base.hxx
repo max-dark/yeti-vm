@@ -5,7 +5,7 @@
 
 namespace vm::unstable
 {
-struct hart_base : public HartInterface
+struct HartBase : public HartInterface
 {
     void halt() override;
 

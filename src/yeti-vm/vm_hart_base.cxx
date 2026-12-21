@@ -3,55 +3,55 @@
 namespace vm::unstable
 {
 
-void hart_base::halt()
+void HartBase::halt()
 {
 }
 
-void hart_base::syscall()
+void HartBase::syscall()
 {
 }
 
-void hart_base::debug()
+void HartBase::debug()
 {
 }
 
-void hart_base::control_get(address_t csr_id, register_t &value)
+void HartBase::control_get(address_t csr_id, register_t &value)
 {
 }
 
-void hart_base::control_set(address_t csr_id, register_t value)
+void HartBase::control_set(address_t csr_id, register_t value)
 {
 }
 
-void hart_base::barrier()
+void HartBase::barrier()
 {
 }
 
-void hart_base::read_memory(address_t from, uint8_t size, register_t &value)
+void HartBase::read_memory(address_t from, uint8_t size, register_t &value)
 {
 }
 
-void hart_base::write_memory(address_t from, uint8_t size, register_t value)
+void HartBase::write_memory(address_t from, uint8_t size, register_t value)
 {
 }
 
-void hart_base::set_register(register_no r, register_t value)
+void HartBase::set_register(register_no r, register_t value)
 {
     reg.at(r) = value;
     reg[zero] = 0;
 }
 
-register_t hart_base::get_register(register_no r) const
+register_t HartBase::get_register(register_no r) const
 {
     return r == zero ? 0: reg.at(r);
 }
 
-register_t hart_base::get_pc() const
+register_t HartBase::get_pc() const
 {
     return pc_reg;
 }
 
-void hart_base::set_pc(register_t value)
+void HartBase::set_pc(register_t value)
 {
     pc_reg = value;
 }
