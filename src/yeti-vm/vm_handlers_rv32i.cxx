@@ -70,12 +70,6 @@ void add_misc(HandlerRegistry *r, bool& ok)
 void add_system(HandlerRegistry *r, bool& ok)
 {
     ok = ok && r->register_handler<env_call>();
-    ok = ok && r->register_handler<csrrw>();
-    ok = ok && r->register_handler<csrrs>();
-    ok = ok && r->register_handler<csrrc>();
-    ok = ok && r->register_handler<csrrwi>();
-    ok = ok && r->register_handler<csrrsi>();
-    ok = ok && r->register_handler<csrrci>();
 }
 
 } // namespace // static

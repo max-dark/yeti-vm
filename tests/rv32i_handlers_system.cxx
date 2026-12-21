@@ -1,9 +1,11 @@
 #include "rv32i_handlers.hxx"
 #include <yeti-vm/vm_handlers_rv32i.hxx>
+#include <yeti-vm/vm_handlers_ext32_icsr.hxx>
 
 namespace tests::rv32i
 {
 using namespace vm::rv32i;
+using namespace vm::rv32_ext::icsr;
 
 using ::testing::_;
 using ::testing::Return;

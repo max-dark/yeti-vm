@@ -3,11 +3,14 @@
 
 #include <yeti-vm/vm_opcode.hxx>
 #include <yeti-vm/vm_handlers_rv32i.hxx>
+#include <yeti-vm/vm_handlers_ext32_icsr.hxx>
 
 #include <concepts>
 
 namespace tests::rv32i
 {
+using namespace vm::rv32_ext::icsr;
+
 using namespace std::literals;
 using namespace vm::rv32i;
 using vm::register_t;

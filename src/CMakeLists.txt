@@ -37,6 +37,7 @@ set(LIB_HEADERS
         yeti-vm/vm_handlers_core.hxx
         yeti-vm/vm_handlers_rv32i.hxx
         yeti-vm/vm_handlers_rv32m.hxx
+        yeti-vm/vm_handlers_ext32_icsr.hxx
 )
 set(LIB_SOURCES
         yeti-vm/vm_base_types.cxx
@@ -50,6 +51,7 @@ set(LIB_SOURCES
         yeti-vm/vm_handlers_core.cxx
         yeti-vm/vm_handlers_rv32i.cxx
         yeti-vm/vm_handlers_rv32m.cxx
+        yeti-vm/vm_handlers_ext32_icsr.cxx
 )
 add_library(${LIB_NAME} STATIC)
 target_sources(
