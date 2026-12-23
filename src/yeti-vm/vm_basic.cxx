@@ -130,7 +130,7 @@ void basic_vm::set_pc(register_t value)
     registers[RegAlias::pc] = value;
 }
 
-const memory_block *basic_vm::get_ptr_ro(address_t address, uint8_t size) const
+const MemoryBlock *basic_vm::get_ptr_ro(address_t address, uint8_t size) const
 {
     if (address % size) [[unlikely]]
     {
@@ -139,7 +139,7 @@ const memory_block *basic_vm::get_ptr_ro(address_t address, uint8_t size) const
     return mmu.find_block(address, size);
 }
 
-memory_block *basic_vm::get_ptr_rw(vm::HartInterface::address_t address, uint8_t size)
+MemoryBlock *basic_vm::get_ptr_rw(vm::HartInterface::address_t address, uint8_t size)
 {
     if (address % size) [[unlikely]]
     {
@@ -346,10 +346,10 @@ void basic_vm::enable_debugging(bool enable)
 
 bool basic_vm::add_memory(HartInterface::address_t address, size_t size)
 {
-    return mmu.add_block<vm::generic_memory>(address, size);
+    return mmu.add_block<vm::GenericMemory>(address, size);
 }
 
-bool basic_vm::add_memory(memory_block::ptr ptr)
+bool basic_vm::add_memory(MemoryBlock::ptr ptr)
 {
     return mmu.add_block(std::move(ptr));
 }

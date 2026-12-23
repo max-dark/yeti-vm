@@ -75,11 +75,11 @@ struct basic_vm: public HartInterface
 
     /// get pointer to memory
     [[nodiscard]]
-    memory_block *get_ptr_rw(address_t address, uint8_t size);
+    MemoryBlock *get_ptr_rw(address_t address, uint8_t size);
 
     /// get pointer to memory
     [[nodiscard]]
-    const memory_block *get_ptr_ro(address_t address, uint8_t size) const;
+    const MemoryBlock *get_ptr_ro(address_t address, uint8_t size) const;
 
     /// set ro memory size
     [[nodiscard]]
@@ -126,7 +126,7 @@ struct basic_vm: public HartInterface
     bool add_memory(address_t address, size_t size);
 
     [[nodiscard]]
-    bool add_memory(memory_block::ptr ptr);
+    bool add_memory(MemoryBlock::ptr ptr);
 
     [[nodiscard]]
     bool add_code_block(address_t address, size_t size);
@@ -204,7 +204,7 @@ private:
 
     HandlerRegistry opcodes;
     syscall_registry syscalls;
-    memory_management_unit mmu;
+    MemoryBus mmu;
 
     /// registers container
     register_file registers{};

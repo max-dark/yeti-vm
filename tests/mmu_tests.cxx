@@ -3,7 +3,7 @@
 #include "yeti-vm/vm_interface_memory.hxx"
 #include "yeti-vm/vm_utility.hxx"
 
-using range = vm::memory_block::params;
+using range = vm::MemoryBlock::params;
 
 int main()
 {
@@ -37,17 +37,17 @@ int main()
     }
 
     {
-        vm::memory_management_unit mmu;
+        vm::MemoryBus mmu;
 
-        vm::ensure(!mmu.add_block<vm::generic_memory>(100, 0), "empty blocks is not allowed");
+        vm::ensure(!mmu.add_block<vm::GenericMemory>(100, 0), "empty blocks is not allowed");
 
-        vm::ensure(mmu.add_block<vm::generic_memory>(100, 100), "should return true");
-        vm::ensure(mmu.add_block<vm::generic_memory>(250, 100), "should return true");
+        vm::ensure(mmu.add_block<vm::GenericMemory>(100, 100), "should return true");
+        vm::ensure(mmu.add_block<vm::GenericMemory>(250, 100), "should return true");
 
-        vm::ensure(!mmu.add_block<vm::generic_memory>( 90, 100), "add overlapped region :should return false");
-        vm::ensure(!mmu.add_block<vm::generic_memory>(190, 100), "add overlapped region :should return false");
-        vm::ensure(!mmu.add_block<vm::generic_memory>(100, 100), "add overlapped region :should return false");
-        vm::ensure(!mmu.add_block<vm::generic_memory>(250, 100), "add overlapped region :should return false");
+        vm::ensure(!mmu.add_block<vm::GenericMemory>( 90, 100), "add overlapped region :should return false");
+        vm::ensure(!mmu.add_block<vm::GenericMemory>(190, 100), "add overlapped region :should return false");
+        vm::ensure(!mmu.add_block<vm::GenericMemory>(100, 100), "add overlapped region :should return false");
+        vm::ensure(!mmu.add_block<vm::GenericMemory>(250, 100), "add overlapped region :should return false");
 
         auto test_find = [&mmu](auto start, auto size, bool expected)
         {

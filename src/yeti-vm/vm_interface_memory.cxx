@@ -3,9 +3,11 @@
 namespace vm
 {
 
-memory_block::~memory_block() = default;
+MemoryBlock::~MemoryBlock() = default;
 
-bool memory_management_unit::add_block(memory_management_unit::value_type block)
+MemoryBusInterface::~MemoryBusInterface() = default;
+
+bool MemoryBus::add_block(MemoryBus::value_type block)
 {
     if (block->get_size() == 0)
         return false;
@@ -22,8 +24,8 @@ bool memory_management_unit::add_block(memory_management_unit::value_type block)
     return ok;
 }
 
-memory_management_unit::pointer
-memory_management_unit::find_block(memory_block::address_type address, memory_block::size_type size) const
+MemoryBus::pointer
+MemoryBus::find_block(MemoryBlock::address_type address, MemoryBlock::size_type size) const
 {
     for (const auto& pair: memory)
     {
@@ -36,16 +38,16 @@ memory_management_unit::find_block(memory_block::address_type address, memory_bl
     return nullptr;
 }
 
-memory_block::memory_block(memory_block::address_type address, memory_block::size_type size)
+MemoryBlock::MemoryBlock(MemoryBlock::address_type address, MemoryBlock::size_type size)
     : block_params(address, size)
 {}
 
-const memory_block::params &memory_block::get_params() const
+const MemoryBlock::params &MemoryBlock::get_params() const
 {
     return block_params;
 }
 
-bool generic_memory::load(memory_block::address_type address, void *dest, memory_block::size_type size) const
+bool GenericMemory::load(MemoryBlock::address_type address, void *dest, MemoryBlock::size_type size) const
 {
     if (!get_params().in_range(address, size))
         return false;
@@ -55,7 +57,7 @@ bool generic_memory::load(memory_block::address_type address, void *dest, memory
     return true;
 }
 
-bool generic_memory::store(memory_block::address_type address, const void *source, memory_block::size_type size)
+bool GenericMemory::store(MemoryBlock::address_type address, const void *source, MemoryBlock::size_type size)
 {
     if (!get_params().in_range(address, size))
         return false;
@@ -65,26 +67,26 @@ bool generic_memory::store(memory_block::address_type address, const void *sourc
     return true;
 }
 
-generic_memory::generic_memory(memory_block::address_type address, memory_block::size_type size)
-        : memory_block(address, size)
+GenericMemory::GenericMemory(MemoryBlock::address_type address, MemoryBlock::size_type size)
+        : MemoryBlock(address, size)
         , data(size, 0)
 {}
 
-const void *generic_memory::get_ro(memory_block::address_type address, memory_block::size_type size) const
+const void *GenericMemory::get_ro(MemoryBlock::address_type address, MemoryBlock::size_type size) const
 {
     if (!get_params().in_range(address, size))
         return nullptr;
     return data.data() + get_params().offset(address);
 }
 
-void *generic_memory::get_rw(memory_block::address_type address, memory_block::size_type size)
+void *GenericMemory::get_rw(MemoryBlock::address_type address, MemoryBlock::size_type size)
 {
     if (!get_params().in_range(address, size))
         return nullptr;
     return data.data() + get_params().offset(address);
 }
 
-bool memory_block::params::is_overlap(memory_block::address_type address, memory_block::size_type size) const noexcept
+bool MemoryBlock::params::is_overlap(MemoryBlock::address_type address, MemoryBlock::size_type size) const noexcept
 {
     if (address < block_start)
     {
@@ -94,12 +96,12 @@ bool memory_block::params::is_overlap(memory_block::address_type address, memory
     return in_range(address);
 }
 
-bool memory_block::params::in_range(memory_block::address_type address) const noexcept
+bool MemoryBlock::params::in_range(MemoryBlock::address_type address) const noexcept
 {
     return (address >= block_start) && ((address - block_start) < block_size);
 }
 
-bool memory_block::params::in_range(memory_block::address_type address, memory_block::size_type size) const noexcept
+bool MemoryBlock::params::in_range(MemoryBlock::address_type address, MemoryBlock::size_type size) const noexcept
 {
     if (in_range(address))
     {
@@ -109,7 +111,7 @@ bool memory_block::params::in_range(memory_block::address_type address, memory_b
     return false;
 }
 
-memory_block::address_type memory_block::params::offset(memory_block::address_type address) const noexcept
+MemoryBlock::address_type MemoryBlock::params::offset(MemoryBlock::address_type address) const noexcept
 {
     return address - block_start;
 }

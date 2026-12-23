@@ -83,10 +83,10 @@ protected:
     bool set_dev = false;
     std::array<uint32_t, 4> dev_mem{};
 protected:
-    struct DeviceMemory final: public vm::memory_block
+    struct DeviceMemory final: public vm::MemoryBlock
     {
         explicit DeviceMemory(Runner* runner)
-            : vm::memory_block{def_data_base + def_data_size, def_data_size}
+            : vm::MemoryBlock{def_data_base + def_data_size, def_data_size}
             , runner{runner} {}
 
         [[nodiscard]]
@@ -97,7 +97,7 @@ protected:
         }
 
         [[nodiscard]]
-        bool store(memory_block::address_type address, const void *source, memory_block::size_type size) final
+        bool store(MemoryBlock::address_type address, const void *source, MemoryBlock::size_type size) final
         {
             runner->set_dev = true;
             if (size != 4) return false;

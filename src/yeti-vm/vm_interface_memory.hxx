@@ -12,9 +12,9 @@ concept standard_layout = std::is_standard_layout_v<T>;
 /**
  * Memory region
  */
-struct memory_block
+struct MemoryBlock
 {
-    using ptr = std::shared_ptr<memory_block>;
+    using ptr = std::shared_ptr<MemoryBlock>;
     using address_type = std::uint32_t;
     using size_type = std::uint32_t;
 
@@ -80,7 +80,7 @@ struct memory_block
      * @return true on success
      */
     [[nodiscard]]
-    virtual bool store(memory_block::address_type address, const void * source, memory_block::size_type size) = 0;
+    virtual bool store(MemoryBlock::address_type address, const void * source, MemoryBlock::size_type size) = 0;
 
     template<standard_layout Type>
     [[nodiscard]]
@@ -96,9 +96,9 @@ struct memory_block
         return static_cast<Type*>(get_rw(address, sizeof(Type)));
     }
 
-    virtual ~memory_block();
+    virtual ~MemoryBlock();
 protected:
-    explicit memory_block(address_type address, size_type size);
+    explicit MemoryBlock(address_type address, size_type size);
 
     [[nodiscard]]
     virtual const void * get_ro(address_type address, size_type size) const = 0;
@@ -108,37 +108,47 @@ protected:
     params block_params;
 };
 
-struct memory_management_unit
+struct MemoryBusInterface
 {
-    using key_type = memory_block::params;
-    using value_type = memory_block::ptr;
-    using pointer = memory_block *;
+    using pointer = MemoryBlock *;
+
+    [[nodiscard]]
+    virtual pointer find_block(MemoryBlock::address_type address, MemoryBlock::size_type size) const = 0;
+
+    virtual ~MemoryBusInterface();
+};
+
+struct MemoryBus: public MemoryBusInterface
+{
+    using key_type = MemoryBlock::params;
+    using value_type = MemoryBlock::ptr;
+    using pointer = MemoryBlock *;
     using memory_blocks =  std::map<key_type, value_type>;
 
     template<typename BlockType, typename... Args>
     [[nodiscard]]
     bool add_block(Args... args)
     {
-        static_assert(std::is_base_of_v<memory_block, BlockType>, "BlockType is not MemoryBlock");
+        static_assert(std::is_base_of_v<MemoryBlock, BlockType>, "BlockType is not MemoryBlock");
         return add_block(std::make_shared<BlockType>(std::forward<Args>(args)...));
     }
 
     [[nodiscard]]
     bool add_block(value_type block);
     [[nodiscard]]
-    pointer find_block(memory_block::address_type address, memory_block::size_type size) const;
+    pointer find_block(MemoryBlock::address_type address, MemoryBlock::size_type size) const override;
 
 private:
     memory_blocks memory;
 };
 
-struct generic_memory: public memory_block
+struct GenericMemory: public MemoryBlock
 {
-    generic_memory(address_type address, size_type size);
+    GenericMemory(address_type address, size_type size);
 
     bool load(address_type address, void *dest, size_type size) const override;
 
-    bool store(memory_block::address_type address, const void *source, memory_block::size_type size) override;
+    bool store(MemoryBlock::address_type address, const void *source, MemoryBlock::size_type size) override;
 
 protected:
     [[nodiscard]]
