@@ -1,4 +1,4 @@
-/// @file vm_stdlib.hxx
+/// @file vm_shared.hxx
 /// standard C++ include
 #pragma once
 
