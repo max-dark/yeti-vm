@@ -113,13 +113,25 @@ struct GenericHandler : public HandlerInterface
     }
 };
 
+struct HandlerRegistryInterface
+{
+    using HandlerPtr = const HandlerInterface*;
+
+    /// find handler by instruction code
+    /// @return nullptr if not found
+    [[nodiscard]]
+    virtual HandlerPtr find_handler(opcode::opcode_t code) const = 0;
+
+    virtual ~HandlerRegistryInterface();
+};
+
 template<class Handler>
 concept HandlerImplementation = std::is_base_of_v<vm::HandlerInterface, Handler>;
 
 /**
  * registry of instruction handlers
  */
-struct HandlerRegistry
+struct HandlerRegistry: public HandlerRegistryInterface
 {
     using HandlerPtr = const HandlerInterface*;
     using HandlerId = HandlerInterface::InstructionId;
@@ -131,6 +143,7 @@ struct HandlerRegistry
      * @return true on success
      */
     template<HandlerImplementation Handler>
+    [[nodiscard]]
     inline bool register_handler()
     {
         static_assert(std::is_base_of_v<HandlerInterface, Handler>, "Wrong type of Handler");
@@ -139,11 +152,13 @@ struct HandlerRegistry
     }
     /// register handler by pointer
     /// @return false if same ID already registered
+    [[nodiscard]]
     bool register_handler(HandlerInterface::ptr handler);
 
     /// find handler by instruction code
     /// @return nullptr if not found
-    HandlerPtr find_handler(opcode::opcode_t code) const;
+    [[nodiscard]]
+    HandlerPtr find_handler(opcode::opcode_t code) const override;
 
     /// handlers container
     HandlerMap handlers;

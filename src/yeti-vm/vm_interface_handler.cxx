@@ -3,6 +3,7 @@
 
 namespace vm
 {
+HandlerRegistryInterface::~HandlerRegistryInterface() = default;
 
 bool HandlerRegistry::register_handler(HandlerInterface::ptr handler)
 {
